@@ -1,390 +1,465 @@
+// src/pages/owner/OwnerRegisterPage.js (Updated with Aadhar Authentication)
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Home, Mail, Lock, Eye, EyeOff, User, Phone } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const OwnerRegisterPage = () => {
   const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
+    businessName: '',
     password: '',
     confirmPassword: '',
-    businessName: '',
-    agreeToTerms: false
+    aadharNumber: '',
+    aadharOTP: ''
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
+
+  const [aadharVerified, setAadharVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSendOTP = () => {
+    if (formData.aadharNumber.length === 12) {
+      setOtpSent(true);
+      alert('OTP sent to your registered mobile number with Aadhar!');
+    } else {
+      alert('Please enter valid 12-digit Aadhar number');
     }
   };
 
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.name) newErrors.name = 'Full name is required';
-    if (!formData.email) newErrors.email = 'Email is required';
-    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email is invalid';
-    if (!formData.phone) newErrors.phone = 'Phone number is required';
-    else if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = 'Phone number must be 10 digits';
-    if (!formData.businessName) newErrors.businessName = 'Business name is required';
-    if (!formData.password) newErrors.password = 'Password is required';
-    else if (formData.password.length < 6) newErrors.password = 'Password must be at least 6 characters';
-    if (!formData.confirmPassword) newErrors.confirmPassword = 'Please confirm your password';
-    else if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
-    if (!formData.agreeToTerms) newErrors.agreeToTerms = 'You must agree to the terms and conditions';
-
-    return newErrors;
+  const handleVerifyOTP = () => {
+    if (formData.aadharOTP === '123456') { // Mock OTP
+      setAadharVerified(true);
+      alert('Aadhar verified successfully!');
+      setCurrentStep(2);
+    } else {
+      alert('Invalid OTP. Please try again.');
+    }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const newErrors = validateForm();
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+    if (formData.password !== formData.confirmPassword) {
+      alert('Passwords do not match');
       return;
     }
-
-    setLoading(true);
-    
-    try {
-      setTimeout(() => {
-        localStorage.setItem('ownerToken', 'mock-owner-token');
-        localStorage.setItem('ownerData', JSON.stringify({
-          id: 1,
-          name: formData.name,
-          email: formData.email,
-          businessName: formData.businessName,
-          role: 'owner'
-        }));
-        
-        setLoading(false);
-        navigate('/owner/dashboard');
-      }, 2000);
-      
-    } catch (error) {
-      setLoading(false);
-      setErrors({ submit: 'Registration failed. Please try again.' });
+    if (!aadharVerified) {
+      alert('Please complete Aadhar verification first');
+      return;
     }
+    navigate('/owner/dashboard');
   };
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #e6fffa 0%, #c6f6d5 100%)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '1rem'
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
     }}>
       <div style={{
         background: 'white',
-        borderRadius: '1rem',
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
-        overflow: 'hidden',
+        padding: '3rem',
+        borderRadius: '16px',
+        boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
         width: '100%',
         maxWidth: '500px'
       }}>
-        {/* Header */}
-        <div style={{
-          background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-          padding: '2rem',
-          textAlign: 'center',
-          color: 'white'
-        }}>
-          <Home size={48} style={{ marginBottom: '1rem' }} />
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: 0 }}>
-            Join as Owner
-          </h1>
-          <p style={{ margin: '0.5rem 0 0 0', opacity: 0.9 }}>
-            Start listing your properties
-          </p>
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <h1 style={{
+            fontSize: '2rem',
+            fontWeight: 'bold',
+            color: '#38a169',
+            marginBottom: '0.5rem'
+          }}>Owner Registration</h1>
+          <p style={{ color: '#64748b' }}>Register as a property owner</p>
+          
+          {/* Step indicator */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '1rem',
+            marginTop: '1.5rem'
+          }}>
+            <div style={{
+              width: '2rem',
+              height: '2rem',
+              borderRadius: '50%',
+              background: currentStep >= 1 ? '#38a169' : '#e2e8f0',
+              color: currentStep >= 1 ? 'white' : '#a0aec0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.9rem',
+              fontWeight: '600'
+            }}>1</div>
+            <div style={{
+              width: '2rem',
+              height: '2px',
+              background: currentStep >= 2 ? '#38a169' : '#e2e8f0'
+            }}></div>
+            <div style={{
+              width: '2rem',
+              height: '2rem',
+              borderRadius: '50%',
+              background: currentStep >= 2 ? '#38a169' : '#e2e8f0',
+              color: currentStep >= 2 ? 'white' : '#a0aec0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.9rem',
+              fontWeight: '600'
+            }}>2</div>
+          </div>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginTop: '0.5rem',
+            fontSize: '0.8rem',
+            color: '#64748b'
+          }}>
+            <span>Aadhar Verification</span>
+            <span>Business Details</span>
+          </div>
         </div>
 
-        {/* Form */}
-        <div style={{ padding: '2rem' }}>
-          <form onSubmit={handleSubmit}>
-            {/* Name Field */}
-            <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                Full Name
-              </label>
-              <div style={{ position: 'relative' }}>
-                <User size={18} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Enter your full name"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 0.75rem 0.75rem 2.75rem',
-                    border: errors.name ? '2px solid #ef4444' : '1px solid #d1d5db',
-                    borderRadius: '0.5rem',
-                    boxSizing: 'border-box'
-                  }}
-                />
-              </div>
-              {errors.name && <p style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '0.25rem' }}>{errors.name}</p>}
-            </div>
-
-            {/* Email Field */}
-            <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                Email Address
-              </label>
-              <div style={{ position: 'relative' }}>
-                <Mail size={18} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter your email"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 0.75rem 0.75rem 2.75rem',
-                    border: errors.email ? '2px solid #ef4444' : '1px solid #d1d5db',
-                    borderRadius: '0.5rem',
-                    boxSizing: 'border-box'
-                  }}
-                />
-              </div>
-              {errors.email && <p style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '0.25rem' }}>{errors.email}</p>}
-            </div>
-
-            {/* Phone and Business Name Row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                  Phone Number
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Phone size={18} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    placeholder="1234567890"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 0.75rem 0.75rem 2.5rem',
-                      border: errors.phone ? '2px solid #ef4444' : '1px solid #d1d5db',
-                      borderRadius: '0.5rem',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                </div>
-                {errors.phone && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors.phone}</p>}
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                  Business Name
-                </label>
-                <input
-                  type="text"
-                  name="businessName"
-                  value={formData.businessName}
-                  onChange={handleChange}
-                  placeholder="Your business"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: errors.businessName ? '2px solid #ef4444' : '1px solid #d1d5db',
-                    borderRadius: '0.5rem',
-                    boxSizing: 'border-box'
-                  }}
-                />
-                {errors.businessName && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors.businessName}</p>}
-              </div>
-            </div>
-
-            {/* Password Fields */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                  Password
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Lock size={18} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Password"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 2.5rem 0.75rem 2.5rem',
-                      border: errors.password ? '2px solid #ef4444' : '1px solid #d1d5db',
-                      borderRadius: '0.5rem',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    style={{
-                      position: 'absolute',
-                      right: '0.75rem',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      color: '#9CA3AF'
-                    }}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-                {errors.password && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors.password}</p>}
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                  Confirm Password
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Lock size={18} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    placeholder="Confirm"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 2.5rem 0.75rem 2.5rem',
-                      border: errors.confirmPassword ? '2px solid #ef4444' : '1px solid #d1d5db',
-                      borderRadius: '0.5rem',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    style={{
-                      position: 'absolute',
-                      right: '0.75rem',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      color: '#9CA3AF'
-                    }}
-                  >
-                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-                {errors.confirmPassword && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors.confirmPassword}</p>}
-              </div>
-            </div>
-
-            {/* Terms and Conditions */}
+        {/* Step 1: Aadhar Verification */}
+        {currentStep === 1 && (
+          <div>
+            <h3 style={{ 
+              fontSize: '1.2rem', 
+              fontWeight: '600', 
+              color: '#2d3748', 
+              marginBottom: '1rem',
+              textAlign: 'center'
+            }}>🪪 Aadhar Verification</h3>
+            
             <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'flex', alignItems: 'flex-start', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  name="agreeToTerms"
-                  checked={formData.agreeToTerms}
-                  onChange={handleChange}
-                  style={{ marginRight: '0.75rem', marginTop: '0.125rem' }}
-                />
-                <span style={{ fontSize: '0.875rem', color: '#374151' }}>
-                  I agree to the{' '}
-                  <span style={{ color: '#10b981', textDecoration: 'underline', cursor: 'pointer' }}>
-                    Terms and Conditions
-                  </span>{' '}
-                  and{' '}
-                  <span style={{ color: '#10b981', textDecoration: 'underline', cursor: 'pointer' }}>
-                    Privacy Policy
-                  </span>
-                </span>
-              </label>
-              {errors.agreeToTerms && <p style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '0.25rem' }}>{errors.agreeToTerms}</p>}
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Aadhar Number *</label>
+              <input
+                type="text"
+                name="aadharNumber"
+                value={formData.aadharNumber}
+                onChange={handleChange}
+                maxLength="12"
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Enter 12-digit Aadhar number"
+              />
+              <p style={{
+                fontSize: '0.8rem',
+                color: '#a0aec0',
+                margin: '0.25rem 0 0 0'
+              }}>Your Aadhar details are secure and encrypted</p>
             </div>
 
-            {/* Submit Error */}
-            {errors.submit && (
-              <div style={{
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
-                borderRadius: '0.5rem',
-                padding: '0.75rem',
-                marginBottom: '1rem',
-                color: '#dc2626',
-                fontSize: '0.875rem'
-              }}>
-                {errors.submit}
+            {!otpSent ? (
+              <button
+                type="button"
+                onClick={handleSendOTP}
+                disabled={formData.aadharNumber.length !== 12}
+                style={{
+                  width: '100%',
+                  background: formData.aadharNumber.length === 12 ? '#38a169' : '#cbd5e0',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.75rem',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  cursor: formData.aadharNumber.length === 12 ? 'pointer' : 'not-allowed'
+                }}
+              >
+                Send OTP
+              </button>
+            ) : (
+              <div>
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    color: '#4a5568',
+                    marginBottom: '0.5rem'
+                  }}>Enter OTP *</label>
+                  <input
+                    type="text"
+                    name="aadharOTP"
+                    value={formData.aadharOTP}
+                    onChange={handleChange}
+                    maxLength="6"
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '8px',
+                      fontSize: '1rem'
+                    }}
+                    placeholder="Enter 6-digit OTP"
+                  />
+                  <p style={{
+                    fontSize: '0.8rem',
+                    color: '#a0aec0',
+                    margin: '0.25rem 0 0 0'
+                  }}>Demo OTP: 123456</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleVerifyOTP}
+                  disabled={formData.aadharOTP.length !== 6}
+                  style={{
+                    width: '100%',
+                    background: formData.aadharOTP.length === 6 ? '#10b981' : '#cbd5e0',
+                    color: 'white',
+                    border: 'none',
+                    padding: '0.75rem',
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    cursor: formData.aadharOTP.length === 6 ? 'pointer' : 'not-allowed'
+                  }}
+                >
+                  {aadharVerified ? '✅ Verified' : 'Verify OTP'}
+                </button>
               </div>
             )}
+          </div>
+        )}
 
-            {/* Submit Button */}
+        {/* Step 2: Business Details */}
+        {currentStep === 2 && (
+          <form onSubmit={handleSubmit}>
+            <h3 style={{ 
+              fontSize: '1.2rem', 
+              fontWeight: '600', 
+              color: '#2d3748', 
+              marginBottom: '1rem',
+              textAlign: 'center'
+            }}>🏢 Business Details</h3>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Full Name *</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Enter your full name"
+              />
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Business Name *</label>
+              <input
+                type="text"
+                name="businessName"
+                value={formData.businessName}
+                onChange={handleChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Enter your business name"
+              />
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Email *</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Enter your email"
+              />
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Phone Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Enter your phone number"
+              />
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Password *</label>
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Create a password"
+              />
+            </div>
+
+            <div style={{ marginBottom: '2rem' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#4a5568',
+                marginBottom: '0.5rem'
+              }}>Confirm Password *</label>
+              <input
+                type="password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '1rem'
+                }}
+                placeholder="Confirm your password"
+              />
+            </div>
+
             <button
               type="submit"
-              disabled={loading}
               style={{
                 width: '100%',
-                background: loading ? '#9CA3AF' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                background: '#38a169',
                 color: 'white',
-                padding: '0.75rem',
-                borderRadius: '0.5rem',
                 border: 'none',
+                padding: '0.75rem',
+                borderRadius: '8px',
                 fontSize: '1rem',
                 fontWeight: '600',
-                cursor: loading ? 'not-allowed' : 'pointer',
+                cursor: 'pointer',
                 marginBottom: '1rem'
               }}
             >
-              {loading ? 'Creating Account...' : 'Create Owner Account'}
+              Complete Registration
             </button>
-
-            {/* Links */}
-            <div style={{ textAlign: 'center' }}>
-              <p style={{ color: '#6B7280', fontSize: '0.875rem', margin: 0 }}>
-                Already have an owner account?{' '}
-                <Link 
-                  to="/owner/login" 
-                  style={{ 
-                    color: '#10b981', 
-                    textDecoration: 'none', 
-                    fontWeight: '500' 
-                  }}
-                >
-                  Sign in here
-                </Link>
-              </p>
-              
-              <div style={{ margin: '1rem 0', color: '#E5E7EB' }}>•</div>
-              
-              <Link 
-                to="/" 
-                style={{ 
-                  color: '#6B7280', 
-                  textDecoration: 'none', 
-                  fontSize: '0.875rem' 
-                }}
-              >
-                ← Back to main site
-              </Link>
-            </div>
           </form>
+        )}
+
+        <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+          <p style={{ color: '#64748b' }}>
+            Already have an account?{' '}
+            <button
+              onClick={() => navigate('/owner/login')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#38a169',
+                textDecoration: 'underline',
+                cursor: 'pointer'
+              }}
+            >
+              Login here
+            </button>
+          </p>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: '#64748b',
+              cursor: 'pointer',
+              marginTop: '1rem'
+            }}
+          >
+            ← Back to Home
+          </button>
         </div>
       </div>
     </div>

@@ -1,27 +1,25 @@
-// src/pages/owner/OwnerDashboard.js (COMPLETE VERSION)
+// src/pages/owner/OwnerDashboard.js (Updated - Remove Pay Managers, Separate Offers & Events)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const OwnerDashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
-  const [showCreateAgentModal, setShowCreateAgentModal] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [selectedAgent, setSelectedAgent] = useState(null);
+  const [showCreateManagerModal, setShowCreateManagerModal] = useState(false);
 
   // Mock data
   const ownerStats = {
     totalProperties: 8,
-    activeAgents: 3,
+    activeManagers: 3,
     monthlyRevenue: '₹2,45,000',
     totalBookings: 25
   };
 
-  const agentAssignments = [
+  const managerAssignments = [
     {
       id: 1,
-      agentName: 'Rajesh Kumar',
-      agentId: 'AGT001',
+      managerName: 'Rajesh Kumar',
+      managerId: 'MGR001',
       assignedProperties: [
         'Grand Palace Hall',
         'Royal Gardens',
@@ -35,8 +33,8 @@ const OwnerDashboard = () => {
     },
     {
       id: 2,
-      agentName: 'Priya Sharma',
-      agentId: 'AGT002',
+      managerName: 'Priya Sharma',
+      managerId: 'MGR002',
       assignedProperties: [
         'Sunset Resort',
         'Garden View Hall'
@@ -97,7 +95,7 @@ const OwnerDashboard = () => {
       capacity: 500,
       price: '₹50,000/day',
       status: 'active',
-      agent: 'Rajesh Kumar',
+      manager: 'Rajesh Kumar',
       bookings: 12,
       rating: 4.8
     },
@@ -108,7 +106,7 @@ const OwnerDashboard = () => {
       capacity: 300,
       price: '₹35,000/day',
       status: 'active',
-      agent: 'Priya Sharma',
+      manager: 'Priya Sharma',
       bookings: 8,
       rating: 4.6
     },
@@ -119,7 +117,7 @@ const OwnerDashboard = () => {
       capacity: 800,
       price: '₹75,000/day',
       status: 'active',
-      agent: 'Rajesh Kumar',
+      manager: 'Rajesh Kumar',
       bookings: 15,
       rating: 4.9
     }
@@ -127,11 +125,6 @@ const OwnerDashboard = () => {
 
   const handleLogout = () => {
     navigate('/owner/login');
-  };
-
-  const handlePayAgent = (agent) => {
-    setSelectedAgent(agent);
-    setShowPaymentModal(true);
   };
 
   return (
@@ -167,7 +160,7 @@ const OwnerDashboard = () => {
               <p style={{
                 color: '#718096',
                 margin: '0'
-              }}>Manage your properties, agents, and business</p>
+              }}>Manage your properties, managers, and business</p>
             </div>
             <div style={{
               display: 'flex',
@@ -205,7 +198,7 @@ const OwnerDashboard = () => {
         margin: '0 auto',
         padding: '2rem'
       }}>
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs - UPDATED (Removed Manager Payments, Separated Offers & Events) */}
         <div style={{
           background: 'white',
           borderRadius: '12px',
@@ -222,9 +215,9 @@ const OwnerDashboard = () => {
             }}>
               {[
                 { id: 'overview', label: 'Overview' },
-                { id: 'agents', label: 'Agent Management' },
-                { id: 'payments', label: 'Agent Payments' },
-                { id: 'offers', label: 'Offers & Events' },
+                { id: 'managers', label: 'Manager Management' },
+                { id: 'offers', label: 'Offers' },
+                { id: 'events', label: 'Events' },
                 { id: 'properties', label: 'My Properties' },
                 { id: 'profile', label: 'Profile & Security' }
               ].map((tab) => (
@@ -309,8 +302,8 @@ const OwnerDashboard = () => {
                     <span style={{ fontSize: '1.5rem' }}>👥</span>
                   </div>
                   <div>
-                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Active Agents</p>
-                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{ownerStats.activeAgents}</p>
+                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Active Managers</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{ownerStats.activeManagers}</p>
                   </div>
                 </div>
               </div>
@@ -360,7 +353,7 @@ const OwnerDashboard = () => {
               </div>
             </div>
 
-            {/* Quick Actions */}
+            {/* Quick Actions - UPDATED (Removed Pay Managers) */}
             <div style={{
               background: 'white',
               borderRadius: '12px',
@@ -397,7 +390,7 @@ const OwnerDashboard = () => {
                 </button>
 
                 <button
-                  onClick={() => setShowCreateAgentModal(true)}
+                  onClick={() => setShowCreateManagerModal(true)}
                   style={{
                     padding: '1.5rem',
                     background: 'linear-gradient(135deg, #dbeafe, #bfdbfe)',
@@ -411,25 +404,7 @@ const OwnerDashboard = () => {
                   onMouseOut={(e) => e.target.style.transform = 'translateY(0)'}
                 >
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>👥</div>
-                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Create Agent</p>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('payments')}
-                  style={{
-                    padding: '1.5rem',
-                    background: 'linear-gradient(135deg, #fef5e7, #fed7aa)',
-                    border: '2px solid #fbbf24',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    textAlign: 'center'
-                  }}
-                  onMouseOver={(e) => e.target.style.transform = 'translateY(-2px)'}
-                  onMouseOut={(e) => e.target.style.transform = 'translateY(0)'}
-                >
-                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>💳</div>
-                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Pay Agents</p>
+                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Create Manager</p>
                 </button>
 
                 <button
@@ -449,13 +424,31 @@ const OwnerDashboard = () => {
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🎯</div>
                   <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Manage Offers</p>
                 </button>
+
+                <button
+                  onClick={() => setActiveTab('events')}
+                  style={{
+                    padding: '1.5rem',
+                    background: 'linear-gradient(135deg, #fef3c7, #fde68a)',
+                    border: '2px solid #fcd34d',
+                    borderRadius: '12px',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    textAlign: 'center'
+                  }}
+                  onMouseOver={(e) => e.target.style.transform = 'translateY(-2px)'}
+                  onMouseOut={(e) => e.target.style.transform = 'translateY(0)'}
+                >
+                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🎉</div>
+                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Organize Events</p>
+                </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Agent Management Tab */}
-        {activeTab === 'agents' && (
+        {/* Manager Management Tab */}
+        {activeTab === 'managers' && (
           <div>
             <div style={{
               display: 'flex',
@@ -468,9 +461,9 @@ const OwnerDashboard = () => {
                 fontWeight: 'bold',
                 color: '#2d3748',
                 margin: '0'
-              }}>Agent Management</h3>
+              }}>Manager Management</h3>
               <button
-                onClick={() => setShowCreateAgentModal(true)}
+                onClick={() => setShowCreateManagerModal(true)}
                 style={{
                   background: '#38a169',
                   color: 'white',
@@ -484,13 +477,13 @@ const OwnerDashboard = () => {
                 onMouseOver={(e) => e.target.style.background = '#2f855a'}
                 onMouseOut={(e) => e.target.style.background = '#38a169'}
               >
-                Create New Agent
+                Create New Manager
               </button>
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {agentAssignments.map((agent) => (
-                <div key={agent.id} style={{
+              {managerAssignments.map((manager) => (
+                <div key={manager.id} style={{
                   background: 'white',
                   borderRadius: '12px',
                   boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
@@ -508,10 +501,10 @@ const OwnerDashboard = () => {
                         color: '#2d3748',
                         fontSize: '1.1rem',
                         margin: '0 0 0.5rem 0'
-                      }}>{agent.agentName}</h4>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Agent ID: {agent.agentId}</p>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Phone: {agent.phoneNumber}</p>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Joined: {agent.joinDate}</p>
+                      }}>{manager.managerName}</h4>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Manager ID: {manager.managerId}</p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Phone: {manager.phoneNumber}</p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Joined: {manager.joinDate}</p>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <span style={{
@@ -522,13 +515,13 @@ const OwnerDashboard = () => {
                         fontSize: '0.8rem',
                         fontWeight: '600'
                       }}>
-                        {agent.status}
+                        {manager.status}
                       </span>
                       <p style={{
                         color: '#718096',
                         margin: '0.5rem 0 0 0'
                       }}>
-                        Commission: <span style={{ fontWeight: 'bold', color: '#38a169' }}>{agent.commission}</span>
+                        Commission: <span style={{ fontWeight: 'bold', color: '#38a169' }}>{manager.commission}</span>
                       </p>
                     </div>
                   </div>
@@ -540,7 +533,7 @@ const OwnerDashboard = () => {
                       margin: '0 0 0.5rem 0'
                     }}>Assigned Properties:</h5>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                      {agent.assignedProperties.map((property, index) => (
+                      {manager.assignedProperties.map((property, index) => (
                         <span key={index} style={{
                           background: '#bee3f8',
                           color: '#2b6cb0',
@@ -560,25 +553,9 @@ const OwnerDashboard = () => {
                     alignItems: 'center'
                   }}>
                     <p style={{ color: '#718096', margin: '0' }}>
-                      Bookings this month: <span style={{ fontWeight: 'bold' }}>{agent.bookingsThisMonth}</span>
+                      Bookings this month: <span style={{ fontWeight: 'bold' }}>{manager.bookingsThisMonth}</span>
                     </p>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <button
-                        onClick={() => handlePayAgent(agent)}
-                        style={{
-                          background: '#38a169',
-                          color: 'white',
-                          border: 'none',
-                          padding: '0.5rem 1rem',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                        onMouseOut={(e) => e.target.style.background = '#38a169'}
-                      >
-                        Pay Commission
-                      </button>
                       <button style={{
                         background: '#3182ce',
                         color: 'white',
@@ -591,7 +568,7 @@ const OwnerDashboard = () => {
                       onMouseOver={(e) => e.target.style.background = '#2c5282'}
                       onMouseOut={(e) => e.target.style.background = '#3182ce'}
                       >
-                        Edit Agent
+                        Edit Manager
                       </button>
                     </div>
                   </div>
@@ -601,293 +578,186 @@ const OwnerDashboard = () => {
           </div>
         )}
 
-        {/* Agent Payments Tab */}
-        {activeTab === 'payments' && (
-          <div>
-            <h3 style={{
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              color: '#2d3748',
-              marginBottom: '1.5rem'
-            }}>Agent Payments</h3>
-            
-            <div style={{
-              background: 'white',
-              borderRadius: '12px',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-              padding: '1.5rem'
-            }}>
-              <h4 style={{
-                fontWeight: 'bold',
-                marginBottom: '1rem',
-                color: '#2d3748'
-              }}>Pending Commission Payments</h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {agentAssignments.map((agent) => (
-                  <div key={agent.id} style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '1rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px'
-                  }}>
-                    <div>
-                      <h5 style={{
-                        fontWeight: '600',
-                        color: '#2d3748',
-                        margin: '0 0 0.5rem 0'
-                      }}>{agent.agentName}</h5>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Agent ID: {agent.agentId}</p>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>
-                        Bookings: {agent.bookingsThisMonth} | Commission: <span style={{ fontWeight: 'bold', color: '#38a169' }}>{agent.commission}</span>
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => handlePayAgent(agent)}
-                      style={{
-                        background: '#38a169',
-                        color: 'white',
-                        border: 'none',
-                        padding: '0.75rem 1.5rem',
-                        borderRadius: '8px',
-                        cursor: 'pointer',
-                        fontWeight: '600',
-                        transition: 'all 0.3s ease'
-                      }}
-                      onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                      onMouseOut={(e) => e.target.style.background = '#38a169'}
-                    >
-                      Pay Now
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Offers & Events Tab */}
+        {/* Offers Tab - SEPARATE SECTION */}
         {activeTab === 'offers' && (
           <div>
             <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '2rem'
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.5rem'
             }}>
-              {/* Offers Section */}
-              <div>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: '1rem'
+              <h3 style={{
+                fontSize: '1.2rem',
+                fontWeight: 'bold',
+                color: '#2d3748',
+                margin: '0'
+              }}>Active Offers</h3>
+              <button style={{
+                background: '#38a169',
+                color: 'white',
+                border: 'none',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: '600',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#2f855a'}
+              onMouseOut={(e) => e.target.style.background = '#38a169'}
+              >
+                Create New Offer
+              </button>
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {offers.map((offer) => (
+                <div key={offer.id} style={{
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem'
                 }}>
-                  <h3 style={{
-                    fontSize: '1.2rem',
-                    fontWeight: 'bold',
-                    color: '#2d3748',
-                    margin: '0'
-                  }}>Active Offers</h3>
-                  <button style={{
-                    background: '#38a169',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                    fontWeight: '600',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                  onMouseOut={(e) => e.target.style.background = '#38a169'}
-                  >
-                    Create Offer
-                  </button>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    marginBottom: '1rem'
+                  }}>
+                    <h4 style={{
+                      fontWeight: 'bold',
+                      color: '#2d3748',
+                      margin: '0'
+                    }}>{offer.title}</h4>
+                    <span style={{
+                      background: '#c6f6d5',
+                      color: '#2f855a',
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '4px',
+                      fontSize: '0.8rem'
+                    }}>{offer.status}</span>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <p style={{
+                      color: '#38a169',
+                      fontWeight: 'bold',
+                      fontSize: '1.5rem',
+                      margin: '0 0 0.5rem 0'
+                    }}>{offer.discount}</p>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Valid till: {offer.validTill}</p>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Applicable: {offer.applicableProperties}</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button style={{
+                      flex: '1',
+                      background: '#38a169',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.5rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}>Edit</button>
+                    <button style={{
+                      flex: '1',
+                      background: '#e2e8f0',
+                      color: '#4a5568',
+                      border: 'none',
+                      padding: '0.5rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}>Delete</button>
+                  </div>
                 </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  {offers.map((offer) => (
-                    <div key={offer.id} style={{
-                      background: 'white',
-                      borderRadius: '12px',
-                      boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-                      padding: '1.5rem'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'flex-start',
-                        marginBottom: '1rem'
-                      }}>
-                        <h4 style={{
-                          fontWeight: 'bold',
-                          color: '#2d3748',
-                          margin: '0'
-                        }}>{offer.title}</h4>
-                        <span style={{
-                          background: '#c6f6d5',
-                          color: '#2f855a',
-                          padding: '0.25rem 0.5rem',
-                          borderRadius: '4px',
-                          fontSize: '0.8rem'
-                        }}>{offer.status}</span>
-                      </div>
-                      <div style={{ marginBottom: '1rem' }}>
-                        <p style={{
-                          color: '#38a169',
-                          fontWeight: 'bold',
-                          fontSize: '1.5rem',
-                          margin: '0 0 0.5rem 0'
-                        }}>{offer.discount}</p>
-                        <p style={{ color: '#718096', margin: '0.25rem 0' }}>Valid till: {offer.validTill}</p>
-                        <p style={{ color: '#718096', margin: '0.25rem 0' }}>Applicable: {offer.applicableProperties}</p>
-                      </div>
-                      <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button style={{
-                          flex: '1',
-                          background: '#38a169',
-                          color: 'white',
-                          border: 'none',
-                          padding: '0.5rem',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                        onMouseOut={(e) => e.target.style.background = '#38a169'}
-                        >
-                          Edit
-                        </button>
-                        <button style={{
-                          flex: '1',
-                          background: '#e2e8f0',
-                          color: '#4a5568',
-                          border: 'none',
-                          padding: '0.5rem',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseOver={(e) => e.target.style.background = '#cbd5e0'}
-                        onMouseOut={(e) => e.target.style.background = '#e2e8f0'}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Events Section */}
-              <div>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: '1rem'
-                }}>
-                  <h3 style={{
-                    fontSize: '1.2rem',
-                    fontWeight: 'bold',
-                    color: '#2d3748',
-                    margin: '0'
-                  }}>Upcoming Events</h3>
-                  <button style={{
-                    background: '#3182ce',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                    fontWeight: '600',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onMouseOver={(e) => e.target.style.background = '#2c5282'}
-                  onMouseOut={(e) => e.target.style.background = '#3182ce'}
-                  >
-                    Organize Event
-                  </button>
-                </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  {events.map((event) => (
-                    <div key={event.id} style={{
-                      background: 'white',
-                      borderRadius: '12px',
-                      boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-                      padding: '1.5rem'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'flex-start',
-                        marginBottom: '1rem'
-                      }}>
-                        <h4 style={{
-                          fontWeight: 'bold',
-                          color: '#2d3748',
-                          margin: '0'
-                        }}>{event.title}</h4>
-                        <span style={{
-                          padding: '0.25rem 0.75rem',
-                          borderRadius: '20px',
-                          fontSize: '0.8rem',
-                          fontWeight: '600',
-                          background: event.status === 'confirmed' ? '#c6f6d5' : '#fed7d7',
-                          color: event.status === 'confirmed' ? '#2f855a' : '#c53030'
-                        }}>
-                          {event.status}
-                        </span>
-                      </div>
-                      <div style={{ marginBottom: '1rem' }}>
-                        <p style={{ color: '#718096', margin: '0.25rem 0' }}>Date: {event.date}</p>
-                        <p style={{ color: '#718096', margin: '0.25rem 0' }}>Venue: {event.venue}</p>
-                        <p style={{ color: '#718096', margin: '0.25rem 0' }}>Expected Guests: {event.expectedGuests}</p>
-                        <p style={{ color: '#718096', margin: '0.25rem 0' }}>Organizer: {event.organizer}</p>
-                      </div>
-                      <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button style={{
-                          flex: '1',
-                          background: '#3182ce',
-                          color: 'white',
-                          border: 'none',
-                          padding: '0.5rem',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseOver={(e) => e.target.style.background = '#2c5282'}
-                        onMouseOut={(e) => e.target.style.background = '#3182ce'}
-                        >
-                          Edit Event
-                        </button>
-                        <button style={{
-                          flex: '1',
-                          background: '#38a169',
-                          color: 'white',
-                          border: 'none',
-                          padding: '0.5rem',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                        onMouseOut={(e) => e.target.style.background = '#38a169'}
-                        >
-                          View Details
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* My Properties Tab */}
+        {/* Events Tab - SEPARATE SECTION */}
+        {activeTab === 'events' && (
+          <div>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.5rem'
+            }}>
+              <h3 style={{
+                fontSize: '1.2rem',
+                fontWeight: 'bold',
+                color: '#2d3748',
+                margin: '0'
+              }}>Upcoming Events</h3>
+              <button style={{
+                background: '#38a169',
+                color: 'white',
+                border: 'none',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: '600'
+              }}>Create New Event</button>
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {events.map((event) => (
+                <div key={event.id} style={{
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem'
+                }}>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    marginBottom: '1rem'
+                  }}>
+                    <h4 style={{
+                      fontWeight: 'bold',
+                      color: '#2d3748',
+                      margin: '0'
+                    }}>{event.title}</h4>
+                    <span style={{
+                      background: event.status === 'confirmed' ? '#c6f6d5' : '#fef3c7',
+                      color: event.status === 'confirmed' ? '#2f855a' : '#92400e',
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '4px',
+                      fontSize: '0.8rem'
+                    }}>{event.status}</span>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Date: {event.date}</p>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Venue: {event.venue}</p>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Expected: {event.expectedGuests} guests</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button style={{
+                      flex: '1',
+                      background: '#3182ce',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.5rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}>Edit</button>
+                    <button style={{
+                      flex: '1',
+                      background: '#38a169',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.5rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}>View</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Properties Tab */}
         {activeTab === 'properties' && (
           <div>
             <div style={{
@@ -968,7 +838,7 @@ const OwnerDashboard = () => {
                   }}>
                     <div>
                       <p style={{ color: '#718096', margin: '0.25rem 0' }}>Price: <span style={{ fontWeight: 'bold', color: '#38a169' }}>{property.price}</span></p>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Agent: <span style={{ fontWeight: 'bold' }}>{property.agent}</span></p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Manager: <span style={{ fontWeight: 'bold' }}>{property.manager}</span></p>
                     </div>
                     <div>
                       <p style={{ color: '#718096', margin: '0.25rem 0' }}>Bookings: <span style={{ fontWeight: 'bold' }}>{property.bookings}</span></p>
@@ -1016,567 +886,160 @@ const OwnerDashboard = () => {
 
         {/* Profile & Security Tab */}
         {activeTab === 'profile' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {/* Aadhaar Verification */}
+          <div>
             <div style={{
               background: 'white',
               borderRadius: '12px',
               boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-              padding: '1.5rem'
+              padding: '2rem'
             }}>
               <h3 style={{
-                fontSize: '1.2rem',
+                fontSize: '1.5rem',
                 fontWeight: 'bold',
-                marginBottom: '1rem',
-                color: '#2d3748'
-              }}>Aadhaar Authentication</h3>
-              
-              <div style={{
-                background: '#fed7aa',
-                border: '1px solid #f6ad55',
-                borderRadius: '8px',
-                padding: '1rem',
-                marginBottom: '1rem'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <span style={{ fontSize: '1.2rem', marginRight: '0.5rem' }}>⚠️</span>
-                  <p style={{
-                    color: '#c05621',
-                    fontWeight: '600',
-                    margin: '0'
-                  }}>Aadhaar verification is required for property owners</p>
-                </div>
-              </div>
+                color: '#2d3748',
+                marginBottom: '2rem'
+              }}>Profile & Security Settings</h3>
               
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                gap: '1.5rem'
+                gap: '3rem'
               }}>
                 <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
+                  <h4 style={{
+                    fontSize: '1.2rem',
+                    fontWeight: 'bold',
                     color: '#4a5568',
-                    marginBottom: '0.5rem'
-                  }}>
-                    Aadhaar Number
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Enter 12-digit Aadhaar number"
-                    maxLength="12"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      fontSize: '1rem'
-                    }}
-                  />
+                    marginBottom: '1rem'
+                  }}>Account Information</h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <div>
+                      <label style={{ fontWeight: '600', color: '#2d3748', display: 'block', marginBottom: '0.5rem' }}>Full Name</label>
+                      <input 
+                        type="text" 
+                        defaultValue="Property Owner" 
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '8px'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontWeight: '600', color: '#2d3748', display: 'block', marginBottom: '0.5rem' }}>Email</label>
+                      <input 
+                        type="email" 
+                        defaultValue="owner@eventify.com" 
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '8px'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontWeight: '600', color: '#2d3748', display: 'block', marginBottom: '0.5rem' }}>Phone</label>
+                      <input 
+                        type="tel" 
+                        defaultValue="+91 9876543210" 
+                        style={{
+                          width: '100%',
+                          padding: '0.75rem',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '8px'
+                        }}
+                      />
+                    </div>
+                    {/* Aadhar Verification Status */}
+                    <div>
+                      <label style={{ fontWeight: '600', color: '#2d3748', display: 'block', marginBottom: '0.5rem' }}>Aadhar Verification</label>
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        padding: '0.75rem',
+                        border: '1px solid #c6f6d5',
+                        borderRadius: '8px',
+                        background: '#f0fdf4'
+                      }}>
+                        <span style={{ fontSize: '1.2rem' }}>✅</span>
+                        <span style={{ color: '#2f855a', fontWeight: '600' }}>Verified</span>
+                        <span style={{ color: '#4a5568', fontSize: '0.9rem' }}>• XXXX-XXXX-1234</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 
                 <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
+                  <h4 style={{
+                    fontSize: '1.2rem',
+                    fontWeight: 'bold',
                     color: '#4a5568',
-                    marginBottom: '0.5rem'
-                  }}>
-                    Verification Status
-                  </label>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{
-                      background: '#fed7aa',
-                      color: '#c05621',
-                      padding: '0.5rem 0.75rem',
-                      borderRadius: '8px',
-                      fontSize: '0.9rem',
-                      fontWeight: '600'
-                    }}>
-                      Pending Verification
-                    </span>
+                    marginBottom: '1rem'
+                  }}>Security Settings</h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     <button style={{
                       background: '#38a169',
                       color: 'white',
                       border: 'none',
-                      padding: '0.5rem 1rem',
+                      padding: '0.75rem',
                       borderRadius: '8px',
                       cursor: 'pointer',
-                      fontWeight: '600',
-                      transition: 'all 0.3s ease'
-                    }}
-                    onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                    onMouseOut={(e) => e.target.style.background = '#38a169'}
-                    >
-                      Verify Now
+                      fontWeight: '600'
+                    }}>
+                      Change Password
+                    </button>
+                    <button style={{
+                      background: '#3182ce',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.75rem',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      fontWeight: '600'
+                    }}>
+                      Enable Two-Factor Authentication
+                    </button>
+                    <button style={{
+                      background: '#d69e2e',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.75rem',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      fontWeight: '600'
+                    }}>
+                      Download Account Data
                     </button>
                   </div>
                 </div>
               </div>
               
-              <div style={{ marginTop: '1rem' }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  color: '#4a5568',
-                  marginBottom: '0.5rem'
-                }}>
-                  Upload Aadhaar Document
-                </label>
-                <div style={{
-                  border: '2px dashed #e2e8f0',
-                  borderRadius: '8px',
-                  padding: '1.5rem',
-                  textAlign: 'center'
-                }}>
-                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📄</div>
-                  <div>
-                    <label htmlFor="aadhaar-upload" style={{ cursor: 'pointer' }}>
-                      <span style={{
-                        color: '#2d3748',
-                        fontWeight: '600'
-                      }}>
-                        Click to upload Aadhaar copy
-                      </span>
-                      <input id="aadhaar-upload" name="aadhaar-upload" type="file" style={{ display: 'none' }} accept="image/*,application/pdf"/>
-                    </label>
-                    <p style={{
-                      fontSize: '0.8rem',
-                      color: '#a0aec0',
-                      margin: '0.25rem 0 0 0'
-                    }}>PNG, JPG, PDF up to 10MB</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Profile Information */}
-            <div style={{
-              background: 'white',
-              borderRadius: '12px',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-              padding: '1.5rem'
-            }}>
-              <h3 style={{
-                fontSize: '1.2rem',
-                fontWeight: 'bold',
-                marginBottom: '1rem',
-                color: '#2d3748'
-              }}>Profile Information</h3>
-              
               <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                gap: '1.5rem'
+                marginTop: '2rem',
+                paddingTop: '2rem',
+                borderTop: '1px solid #e2e8f0',
+                textAlign: 'center'
               }}>
-                <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    color: '#4a5568',
-                    marginBottom: '0.5rem'
-                  }}>Full Name</label>
-                  <input
-                    type="text"
-                    placeholder="Enter your full name"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      fontSize: '1rem'
-                    }}
-                  />
-                </div>
-                
-                <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    color: '#4a5568',
-                    marginBottom: '0.5rem'
-                  }}>Phone Number</label>
-                  <input
-                    type="tel"
-                    placeholder="Enter phone number"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      fontSize: '1rem'
-                    }}
-                  />
-                </div>
-                
-                <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    color: '#4a5568',
-                    marginBottom: '0.5rem'
-                  }}>Email</label>
-                  <input
-                    type="email"
-                    placeholder="Enter email address"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      fontSize: '1rem'
-                    }}
-                  />
-                </div>
-                
-                <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    color: '#4a5568',
-                    marginBottom: '0.5rem'
-                  }}>Business Name</label>
-                  <input
-                    type="text"
-                    placeholder="Enter business name"
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      fontSize: '1rem'
-                    }}
-                  />
-                </div>
-              </div>
-              
-              <div style={{ marginTop: '1.5rem' }}>
                 <button style={{
                   background: '#38a169',
                   color: 'white',
                   border: 'none',
-                  padding: '0.75rem 1.5rem',
+                  padding: '1rem 2rem',
                   borderRadius: '8px',
                   cursor: 'pointer',
                   fontWeight: '600',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                onMouseOut={(e) => e.target.style.background = '#38a169'}
-                >
-                  Update Profile
+                  fontSize: '1.1rem'
+                }}>
+                  Save Changes
                 </button>
               </div>
             </div>
           </div>
         )}
       </div>
-
-      {/* Create Agent Modal */}
-      {showCreateAgentModal && (
-        <div style={{
-          position: 'fixed',
-          top: '0',
-          left: '0',
-          right: '0',
-          bottom: '0',
-          background: 'rgba(0,0,0,0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: '1000'
-        }}>
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            padding: '2rem',
-            width: '90%',
-            maxWidth: '400px',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.3)'
-          }}>
-            <h3 style={{
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: '#2d3748'
-            }}>Create New Agent</h3>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Agent Name
-                </label>
-                <input
-                  type="text"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem'
-                  }}
-                  placeholder="Enter agent name"
-                />
-              </div>
-              
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem'
-                  }}
-                  placeholder="Enter phone number"
-                />
-              </div>
-              
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Agent ID (Auto-generated)
-                </label>
-                <input
-                  type="text"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    background: '#f7fafc',
-                    fontSize: '1rem'
-                  }}
-                  value="AGT004"
-                  readOnly
-                />
-              </div>
-              
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Password
-                </label>
-                <input
-                  type="password"
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem'
-                  }}
-                  placeholder="Create password"
-                />
-              </div>
-              
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Assign Properties
-                </label>
-                <select
-                  multiple
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    height: '6rem',
-                    fontSize: '1rem'
-                  }}
-                >
-                  <option>Grand Palace Hall</option>
-                  <option>Royal Gardens</option>
-                  <option>City Convention Center</option>
-                  <option>Sunset Resort</option>
-                </select>
-                <p style={{
-                  fontSize: '0.8rem',
-                  color: '#a0aec0',
-                  margin: '0.25rem 0 0 0'
-                }}>Hold Ctrl/Cmd to select multiple properties</p>
-              </div>
-            </div>
-            
-            <div style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '0.75rem',
-              marginTop: '1.5rem'
-            }}>
-              <button
-                onClick={() => setShowCreateAgentModal(false)}
-                style={{
-                  padding: '0.5rem 1rem',
-                  color: '#718096',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  background: 'white',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseOver={(e) => e.target.style.background = '#f7fafc'}
-                onMouseOut={(e) => e.target.style.background = 'white'}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  setShowCreateAgentModal(false);
-                  alert('Agent created successfully!');
-                }}
-                style={{
-                  padding: '0.5rem 1rem',
-                  background: '#38a169',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                onMouseOut={(e) => e.target.style.background = '#38a169'}
-              >
-                Create Agent
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Payment Modal */}
-      {showPaymentModal && selectedAgent && (
-        <div style={{
-          position: 'fixed',
-          top: '0',
-          left: '0',
-          right: '0',
-          bottom: '0',
-          background: 'rgba(0,0,0,0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: '1000'
-        }}>
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            padding: '2rem',
-            width: '90%',
-            maxWidth: '400px',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.3)'
-          }}>
-            <h3 style={{
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: '#2d3748'
-            }}>Pay Agent Commission</h3>
-            
-            <div style={{ marginBottom: '1rem' }}>
-              <p style={{ color: '#718096', margin: '0.25rem 0' }}>Agent: <span style={{ fontWeight: '600' }}>{selectedAgent.agentName}</span></p>
-              <p style={{ color: '#718096', margin: '0.25rem 0' }}>Agent ID: <span style={{ fontWeight: '600' }}>{selectedAgent.agentId}</span></p>
-              <p style={{ color: '#718096', margin: '0.25rem 0' }}>Commission Amount: <span style={{ fontWeight: 'bold', color: '#38a169' }}>{selectedAgent.commission}</span></p>
-            </div>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Payment Method
-                </label>
-                <select style={{
-                  width: '100%',
-                  padding: '0.75rem',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  fontSize: '1rem'
-                }}>
-                  <option>Bank Transfer</option>
-                  <option>UPI</option>
-                  <option>Digital Wallet</option>
-                  <option>Cash</option>
-                </select>
-              </div>
-              
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', color: '#4a5568' }}>
-                  Transaction Note
-                </label>
-                <textarea
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem'
-                  }}
-                  rows="3"
-                  placeholder="Add a note for this payment..."
-                ></textarea>
-              </div>
-            </div>
-            
-            <div style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '0.75rem',
-              marginTop: '1.5rem'
-            }}>
-              <button
-                onClick={() => {
-                  setShowPaymentModal(false);
-                  setSelectedAgent(null);
-                }}
-                style={{
-                  padding: '0.5rem 1rem',
-                  color: '#718096',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  background: 'white',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseOver={(e) => e.target.style.background = '#f7fafc'}
-                onMouseOut={(e) => e.target.style.background = 'white'}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  setShowPaymentModal(false);
-                  setSelectedAgent(null);
-                  alert('Payment processed successfully!');
-                }}
-                style={{
-                  padding: '0.5rem 1rem',
-                  background: '#38a169',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                onMouseOut={(e) => e.target.style.background = '#38a169'}
-              >
-                Process Payment
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -1,13 +1,13 @@
-// src/pages/manager/AgentDashboard.js
+// src/pages/manager/ManagerDashboard.js (Complete Updated Code)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const AgentDashboard = () => {
+const ManagerDashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
 
   // Mock data
-  const agentStats = {
+  const managerStats = {
     totalProperties: 12,
     activeBookings: 8,
     todaysBookings: 3,
@@ -66,7 +66,7 @@ const AgentDashboard = () => {
       title: 'Diwali Celebration 2025',
       date: '2025-11-01',
       venue: 'Grand Palace Hall',
-      organizer: 'Agent',
+      organizer: 'Manager',
       status: 'upcoming'
     },
     {
@@ -74,13 +74,53 @@ const AgentDashboard = () => {
       title: 'New Year Party',
       date: '2025-12-31',
       venue: 'Royal Gardens',
-      organizer: 'Agent',
+      organizer: 'Manager',
       status: 'planning'
     }
   ];
 
+  // Assigned Properties (Read-Only for Manager)
+  const properties = [
+    {
+      id: 1,
+      name: 'Grand Palace Hall',
+      location: 'Mumbai',
+      capacity: 500,
+      price: '₹50,000/day',
+      status: 'active',
+      bookings: 12,
+      rating: 4.8,
+      assignedDate: '2025-01-15',
+      ownerName: 'Mr. Rajesh Gupta'
+    },
+    {
+      id: 2,
+      name: 'Royal Gardens',
+      location: 'Delhi',
+      capacity: 300,
+      price: '₹35,000/day',
+      status: 'active',
+      bookings: 8,
+      rating: 4.6,
+      assignedDate: '2025-02-10',
+      ownerName: 'Mrs. Priya Sharma'
+    },
+    {
+      id: 3,
+      name: 'City Convention Center',
+      location: 'Bangalore',
+      capacity: 800,
+      price: '₹75,000/day',
+      status: 'active',
+      bookings: 15,
+      rating: 4.9,
+      assignedDate: '2025-01-20',
+      ownerName: 'Mr. Amit Kumar'
+    }
+  ];
+
   const handleLogout = () => {
-    navigate('/agent/login');
+    navigate('/manager/login');
   };
 
   return (
@@ -112,7 +152,7 @@ const AgentDashboard = () => {
                 fontWeight: 'bold',
                 color: '#2d3748',
                 margin: '0 0 0.25rem 0'
-              }}>Agent Dashboard</h1>
+              }}>Manager Dashboard</h1>
               <p style={{
                 color: '#718096',
                 margin: '0'
@@ -126,7 +166,7 @@ const AgentDashboard = () => {
               <span style={{
                 color: '#805ad5',
                 fontWeight: '600'
-              }}>Welcome, Agent!</span>
+              }}>Welcome, Manager!</span>
               <button
                 onClick={handleLogout}
                 style={{
@@ -187,7 +227,7 @@ const AgentDashboard = () => {
                     fontWeight: '600',
                     fontSize: '0.9rem',
                     cursor: 'pointer',
-                    marginRight: '2rem',
+                    marginRight: '1.5rem',
                     transition: 'all 0.3s ease'
                   }}
                   onMouseOver={(e) => {
@@ -235,29 +275,7 @@ const AgentDashboard = () => {
                   </div>
                   <div>
                     <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Total Properties</p>
-                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{agentStats.totalProperties}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{
-                background: 'white',
-                borderRadius: '12px',
-                boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-                padding: '1.5rem'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <div style={{
-                    padding: '0.75rem',
-                    background: 'linear-gradient(135deg, #38a169, #48bb78)',
-                    borderRadius: '12px',
-                    marginRight: '1rem'
-                  }}>
-                    <span style={{ fontSize: '1.5rem' }}>📅</span>
-                  </div>
-                  <div>
-                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Active Bookings</p>
-                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{agentStats.activeBookings}</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{managerStats.totalProperties}</p>
                   </div>
                 </div>
               </div>
@@ -275,11 +293,11 @@ const AgentDashboard = () => {
                     borderRadius: '12px',
                     marginRight: '1rem'
                   }}>
-                    <span style={{ fontSize: '1.5rem' }}>⏰</span>
+                    <span style={{ fontSize: '1.5rem' }}>📅</span>
                   </div>
                   <div>
-                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Today's Bookings</p>
-                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{agentStats.todaysBookings}</p>
+                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Active Bookings</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{managerStats.activeBookings}</p>
                   </div>
                 </div>
               </div>
@@ -293,21 +311,43 @@ const AgentDashboard = () => {
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <div style={{
                     padding: '0.75rem',
-                    background: 'linear-gradient(135deg, #d69e2e, #ed8936)',
+                    background: 'linear-gradient(135deg, #10b981, #34d399)',
                     borderRadius: '12px',
                     marginRight: '1rem'
                   }}>
-                    <span style={{ fontSize: '1.5rem' }}>✅</span>
+                    <span style={{ fontSize: '1.5rem' }}>📊</span>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Today's Bookings</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{managerStats.todaysBookings}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{
+                background: 'white',
+                borderRadius: '12px',
+                boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                padding: '1.5rem'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div style={{
+                    padding: '0.75rem',
+                    background: 'linear-gradient(135deg, #f59e0b, #fbbf24)',
+                    borderRadius: '12px',
+                    marginRight: '1rem'
+                  }}>
+                    <span style={{ fontSize: '1.5rem' }}>📈</span>
                   </div>
                   <div>
                     <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Monthly Bookings</p>
-                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{agentStats.monthlyBookings}</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{managerStats.monthlyBookings}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Quick Actions */}
+            {/* Quick Actions - WITHOUT Add New Venue */}
             <div style={{
               background: 'white',
               borderRadius: '12px',
@@ -326,11 +366,11 @@ const AgentDashboard = () => {
                 gap: '1rem'
               }}>
                 <button
-                  onClick={() => navigate('/agent/add-venue')}
+                  onClick={() => setActiveTab('bookings')}
                   style={{
                     padding: '1.5rem',
-                    background: 'linear-gradient(135deg, #f3e7ff, #e0c3fc)',
-                    border: '2px solid #d6bcfa',
+                    background: 'linear-gradient(135deg, #dbeafe, #bfdbfe)',
+                    border: '2px solid #93c5fd',
                     borderRadius: '12px',
                     cursor: 'pointer',
                     transition: 'all 0.3s ease',
@@ -339,16 +379,16 @@ const AgentDashboard = () => {
                   onMouseOver={(e) => e.target.style.transform = 'translateY(-2px)'}
                   onMouseOut={(e) => e.target.style.transform = 'translateY(0)'}
                 >
-                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🏢</div>
-                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Add Property</p>
+                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📅</div>
+                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>View Bookings</p>
                 </button>
 
                 <button
                   onClick={() => setActiveTab('offers')}
                   style={{
                     padding: '1.5rem',
-                    background: 'linear-gradient(135deg, #dcfce7, #bbf7d0)',
-                    border: '2px solid #86efac',
+                    background: 'linear-gradient(135deg, #d1fae5, #a7f3d0)',
+                    border: '2px solid #6ee7b7',
                     borderRadius: '12px',
                     cursor: 'pointer',
                     transition: 'all 0.3s ease',
@@ -365,8 +405,8 @@ const AgentDashboard = () => {
                   onClick={() => setActiveTab('events')}
                   style={{
                     padding: '1.5rem',
-                    background: 'linear-gradient(135deg, #dbeafe, #bfdbfe)',
-                    border: '2px solid #93c5fd',
+                    background: 'linear-gradient(135deg, #fef3c7, #fde68a)',
+                    border: '2px solid #fcd34d',
                     borderRadius: '12px',
                     cursor: 'pointer',
                     transition: 'all 0.3s ease',
@@ -385,50 +425,88 @@ const AgentDashboard = () => {
 
         {/* Today's Bookings Tab */}
         {activeTab === 'bookings' && (
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-            padding: '1.5rem'
-          }}>
+          <div>
             <h3 style={{
               fontSize: '1.2rem',
               fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: '#2d3748'
-            }}>Today's Bookings Schedule</h3>
+              color: '#2d3748',
+              marginBottom: '1.5rem'
+            }}>Today's Bookings</h3>
+            
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {todaysBookings.map((booking) => (
                 <div key={booking.id} style={{
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  padding: '1rem'
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem'
                 }}>
                   <div style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'flex-start'
+                    alignItems: 'flex-start',
+                    marginBottom: '1rem'
                   }}>
                     <div>
                       <h4 style={{
                         fontWeight: 'bold',
                         color: '#2d3748',
+                        fontSize: '1.1rem',
                         margin: '0 0 0.5rem 0'
                       }}>{booking.venue}</h4>
                       <p style={{ color: '#718096', margin: '0.25rem 0' }}>Customer: {booking.customer}</p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Time: {booking.time}</p>
                       <p style={{ color: '#718096', margin: '0.25rem 0' }}>Event: {booking.eventType}</p>
-                      <p style={{ color: '#805ad5', fontWeight: '600', margin: '0.25rem 0' }}>Time: {booking.time}</p>
                     </div>
-                    <span style={{
-                      padding: '0.25rem 0.75rem',
-                      borderRadius: '20px',
-                      fontSize: '0.8rem',
-                      fontWeight: '600',
-                      background: booking.status === 'confirmed' ? '#c6f6d5' : '#fed7d7',
-                      color: booking.status === 'confirmed' ? '#2f855a' : '#c53030'
-                    }}>
-                      {booking.status}
-                    </span>
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{
+                        background: booking.status === 'confirmed' ? '#d1fae5' : '#fef3c7',
+                        color: booking.status === 'confirmed' ? '#065f46' : '#92400e',
+                        padding: '0.25rem 0.75rem',
+                        borderRadius: '20px',
+                        fontSize: '0.8rem',
+                        fontWeight: '600'
+                      }}>
+                        {booking.status}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div style={{
+                    display: 'flex',
+                    gap: '0.5rem',
+                    justifyContent: 'flex-end'
+                  }}>
+                    <button style={{
+                      background: '#3182ce',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.5rem 1rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => e.target.style.background = '#2c5282'}
+                    onMouseOut={(e) => e.target.style.background = '#3182ce'}
+                    >
+                      View Details
+                    </button>
+                    {booking.status === 'pending' && (
+                      <button style={{
+                        background: '#10b981',
+                        color: 'white',
+                        border: 'none',
+                        padding: '0.5rem 1rem',
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease'
+                      }}
+                      onMouseOver={(e) => e.target.style.background = '#059669'}
+                      onMouseOut={(e) => e.target.style.background = '#10b981'}
+                      >
+                        Confirm
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -450,7 +528,7 @@ const AgentDashboard = () => {
                 fontWeight: 'bold',
                 color: '#2d3748',
                 margin: '0'
-              }}>Manage Offers</h3>
+              }}>Active Offers</h3>
               <button style={{
                 background: '#805ad5',
                 color: 'white',
@@ -468,11 +546,7 @@ const AgentDashboard = () => {
               </button>
             </div>
             
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '1.5rem'
-            }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {offers.map((offer) => (
                 <div key={offer.id} style={{
                   background: 'white',
@@ -492,8 +566,8 @@ const AgentDashboard = () => {
                       margin: '0'
                     }}>{offer.title}</h4>
                     <span style={{
-                      background: '#c6f6d5',
-                      color: '#2f855a',
+                      background: '#d1fae5',
+                      color: '#065f46',
                       padding: '0.25rem 0.5rem',
                       borderRadius: '4px',
                       fontSize: '0.8rem'
@@ -507,29 +581,7 @@ const AgentDashboard = () => {
                       margin: '0 0 0.5rem 0'
                     }}>{offer.discount}</p>
                     <p style={{ color: '#718096', margin: '0.25rem 0' }}>Valid till: {offer.validTill}</p>
-                    <div>
-                      <p style={{
-                        fontSize: '0.9rem',
-                        color: '#a0aec0',
-                        margin: '0.5rem 0 0.25rem 0'
-                      }}>Applied to:</p>
-                      <div>
-                        {offer.properties.map((property, index) => (
-                          <span key={index} style={{
-                            display: 'inline-block',
-                            background: '#f7fafc',
-                            color: '#4a5568',
-                            padding: '0.25rem 0.5rem',
-                            borderRadius: '4px',
-                            fontSize: '0.8rem',
-                            marginRight: '0.5rem',
-                            marginBottom: '0.25rem'
-                          }}>
-                            {property}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Properties: {offer.properties.join(', ')}</p>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button style={{
@@ -583,7 +635,7 @@ const AgentDashboard = () => {
                 fontWeight: 'bold',
                 color: '#2d3748',
                 margin: '0'
-              }}>Organize Events</h3>
+              }}>Upcoming Events</h3>
               <button style={{
                 background: '#805ad5',
                 color: 'white',
@@ -597,7 +649,7 @@ const AgentDashboard = () => {
               onMouseOver={(e) => e.target.style.background = '#6b46c1'}
               onMouseOut={(e) => e.target.style.background = '#805ad5'}
               >
-                Create New Event
+                Organize New Event
               </button>
             </div>
             
@@ -612,59 +664,58 @@ const AgentDashboard = () => {
                   <div style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'flex-start'
+                    alignItems: 'flex-start',
+                    marginBottom: '1rem'
                   }}>
-                    <div>
-                      <h4 style={{
-                        fontWeight: 'bold',
-                        color: '#2d3748',
-                        margin: '0 0 0.5rem 0'
-                      }}>{event.title}</h4>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Date: {event.date}</p>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Venue: {event.venue}</p>
-                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>Organizer: {event.organizer}</p>
-                    </div>
+                    <h4 style={{
+                      fontWeight: 'bold',
+                      color: '#2d3748',
+                      margin: '0'
+                    }}>{event.title}</h4>
                     <span style={{
                       padding: '0.25rem 0.75rem',
                       borderRadius: '20px',
                       fontSize: '0.8rem',
                       fontWeight: '600',
-                      background: event.status === 'upcoming' ? '#bee3f8' : '#fed7d7',
-                      color: event.status === 'upcoming' ? '#2b6cb0' : '#c53030'
+                      background: event.status === 'upcoming' ? '#d1fae5' : '#fef3c7',
+                      color: event.status === 'upcoming' ? '#065f46' : '#92400e'
                     }}>
                       {event.status}
                     </span>
                   </div>
-                  <div style={{
-                    marginTop: '1rem',
-                    display: 'flex',
-                    gap: '0.5rem'
-                  }}>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Date: {event.date}</p>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Venue: {event.venue}</p>
+                    <p style={{ color: '#718096', margin: '0.25rem 0' }}>Organizer: {event.organizer}</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button style={{
+                      flex: '1',
+                      background: '#3182ce',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.5rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => e.target.style.background = '#2c5282'}
+                    onMouseOut={(e) => e.target.style.background = '#3182ce'}
+                    >
+                      Edit Event
+                    </button>
+                    <button style={{
+                      flex: '1',
                       background: '#805ad5',
                       color: 'white',
                       border: 'none',
-                      padding: '0.5rem 1rem',
+                      padding: '0.5rem',
                       borderRadius: '6px',
                       cursor: 'pointer',
                       transition: 'all 0.3s ease'
                     }}
                     onMouseOver={(e) => e.target.style.background = '#6b46c1'}
                     onMouseOut={(e) => e.target.style.background = '#805ad5'}
-                    >
-                      Edit Event
-                    </button>
-                    <button style={{
-                      background: '#38a169',
-                      color: 'white',
-                      border: 'none',
-                      padding: '0.5rem 1rem',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      transition: 'all 0.3s ease'
-                    }}
-                    onMouseOver={(e) => e.target.style.background = '#2f855a'}
-                    onMouseOut={(e) => e.target.style.background = '#38a169'}
                     >
                       View Details
                     </button>
@@ -675,14 +726,9 @@ const AgentDashboard = () => {
           </div>
         )}
 
-        {/* Properties Tab */}
+        {/* Properties Tab - UPDATED to show only ASSIGNED properties (read-only) */}
         {activeTab === 'properties' && (
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-            padding: '1.5rem'
-          }}>
+          <div>
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -694,30 +740,251 @@ const AgentDashboard = () => {
                 fontWeight: 'bold',
                 color: '#2d3748',
                 margin: '0'
-              }}>My Properties</h3>
-              <button
-                onClick={() => navigate('/agent/add-venue')}
-                style={{
-                  background: '#805ad5',
-                  color: 'white',
-                  border: 'none',
-                  padding: '0.75rem 1.5rem',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseOver={(e) => e.target.style.background = '#6b46c1'}
-                onMouseOut={(e) => e.target.style.background = '#805ad5'}
-              >
-                Add New Property
-              </button>
+              }}>My Assigned Properties</h3>
+              <div style={{
+                background: '#fef5e7',
+                color: '#92400e',
+                padding: '0.5rem 1rem',
+                borderRadius: '8px',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                border: '1px solid #f6ad55'
+              }}>
+                📋 Read Only Access
+              </div>
             </div>
-            <p style={{
-              color: '#718096',
-              textAlign: 'center',
-              padding: '2rem 0'
-            }}>Click "Add New Property" to manage your venues and upload property images.</p>
+
+            <div style={{
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '12px',
+              padding: '1rem',
+              marginBottom: '1.5rem'
+            }}>
+              <p style={{
+                color: '#4a5568',
+                margin: '0',
+                fontSize: '0.95rem'
+              }}>
+                <strong>Note:</strong> These properties have been assigned to you by the property owner. 
+                You can view details but cannot edit property information. Contact the property owner for any changes.
+              </p>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+              gap: '1.5rem'
+            }}>
+              {properties.map((property) => (
+                <div key={property.id} style={{
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem',
+                  border: '2px solid #e0c3fc' // Purple border to show it's assigned
+                }}>
+                  {/* Assigned Badge */}
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    marginBottom: '1rem'
+                  }}>
+                    <div>
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        marginBottom: '0.5rem'
+                      }}>
+                        <h4 style={{
+                          fontWeight: 'bold',
+                          color: '#2d3748',
+                          margin: '0'
+                        }}>{property.name}</h4>
+                        <span style={{
+                          background: '#f3e7ff',
+                          color: '#805ad5',
+                          padding: '0.25rem 0.5rem',
+                          borderRadius: '12px',
+                          fontSize: '0.75rem',
+                          fontWeight: '600'
+                        }}>
+                          ASSIGNED
+                        </span>
+                      </div>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>📍 {property.location}</p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>👥 Capacity: {property.capacity}</p>
+                    </div>
+                    <span style={{
+                      background: property.status === 'active' ? '#d1fae5' : '#fed7d7',
+                      color: property.status === 'active' ? '#065f46' : '#c53030',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '20px',
+                      fontSize: '0.8rem',
+                      fontWeight: '600'
+                    }}>
+                      {property.status}
+                    </span>
+                  </div>
+
+                  {/* Property Details */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '1rem',
+                    marginBottom: '1rem'
+                  }}>
+                    <div>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>
+                        Price: <span style={{ fontWeight: 'bold', color: '#805ad5' }}>{property.price}</span>
+                      </p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>
+                        Your Bookings: <span style={{ fontWeight: 'bold', color: '#10b981' }}>{property.bookings}</span>
+                      </p>
+                    </div>
+                    <div>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>
+                        Rating: <span style={{ fontWeight: 'bold', color: '#d69e2e' }}>⭐ {property.rating}</span>
+                      </p>
+                      <p style={{ color: '#718096', margin: '0.25rem 0' }}>
+                        Status: <span style={{ fontWeight: 'bold', color: property.status === 'active' ? '#10b981' : '#e53e3e' }}>
+                          {property.status === 'active' ? 'Available' : 'Unavailable'}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Manager Controls */}
+                  <div style={{
+                    background: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    padding: '1rem',
+                    marginBottom: '1rem'
+                  }}>
+                    <h5 style={{
+                      fontSize: '0.9rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      margin: '0 0 0.5rem 0'
+                    }}>Manager Controls:</h5>
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: '0.5rem',
+                      fontSize: '0.85rem',
+                      color: '#718096'
+                    }}>
+                      <span>• Handle Bookings</span>
+                      <span>• Manage Events</span>
+                      <span>• Customer Support</span>
+                      <span>• Property Maintenance</span>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons - Read Only */}
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button style={{
+                      flex: '1',
+                      background: '#3182ce',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.75rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      fontSize: '0.9rem',
+                      fontWeight: '600'
+                    }}
+                    onMouseOver={(e) => e.target.style.background = '#2c5282'}
+                    onMouseOut={(e) => e.target.style.background = '#3182ce'}
+                    >
+                      📊 View Analytics
+                    </button>
+                    <button style={{
+                      flex: '1',
+                      background: '#805ad5',
+                      color: 'white',
+                      border: 'none',
+                      padding: '0.75rem',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      fontSize: '0.9rem',
+                      fontWeight: '600'
+                    }}
+                    onMouseOver={(e) => e.target.style.background = '#6b46c1'}
+                    onMouseOut={(e) => e.target.style.background = '#805ad5'}
+                    >
+                      📅 Manage Bookings
+                    </button>
+                  </div>
+
+                  {/* Owner Contact Info */}
+                  <div style={{
+                    marginTop: '1rem',
+                    padding: '0.75rem',
+                    background: 'linear-gradient(135deg, #e6fffa, #c6f6d5)',
+                    borderRadius: '8px',
+                    border: '1px solid #9ae6b4'
+                  }}>
+                    <p style={{
+                      fontSize: '0.8rem',
+                      color: '#2d3748',
+                      margin: '0 0 0.25rem 0',
+                      fontWeight: '600'
+                    }}>
+                      Property Owner: <span style={{ color: '#38a169' }}>{property.ownerName}</span>
+                    </p>
+                    <p style={{
+                      fontSize: '0.75rem',
+                      color: '#4a5568',
+                      margin: '0'
+                    }}>
+                      Assigned on: {property.assignedDate} • Contact for property changes
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Empty State - if no properties assigned */}
+            {properties.length === 0 && (
+              <div style={{
+                textAlign: 'center',
+                padding: '3rem',
+                background: 'white',
+                borderRadius: '12px',
+                boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
+              }}>
+                <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🏢</div>
+                <h3 style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 'bold',
+                  color: '#2d3748',
+                  marginBottom: '0.5rem'
+                }}>No Properties Assigned</h3>
+                <p style={{
+                  color: '#718096',
+                  fontSize: '1.1rem',
+                  marginBottom: '1.5rem'
+                }}>
+                  Contact a property owner to get assigned to manage their venues
+                </p>
+                <div style={{
+                  background: '#f3e7ff',
+                  border: '1px solid #d6bcfa',
+                  borderRadius: '8px',
+                  padding: '1rem',
+                  color: '#805ad5',
+                  fontWeight: '600'
+                }}>
+                  💡 Tip: Property owners can assign you to their venues from their dashboard
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -725,4 +992,4 @@ const AgentDashboard = () => {
   );
 };
 
-export default AgentDashboard;
+export default ManagerDashboard;

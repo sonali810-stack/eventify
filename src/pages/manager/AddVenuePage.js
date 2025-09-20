@@ -1,4 +1,4 @@
-// src/pages/manager/AddVenuePage.js (with proper CSS styling)
+// src/pages/manager/AddVenuePage.js (Updated navigation references)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -111,7 +111,7 @@ const AddVenuePage = () => {
       id: Math.random().toString(36).substr(2, 9)
     }));
     
-    setImages(prev => [...prev, ...newImages].slice(0, 12)); // Max 12 images for agents
+    setImages(prev => [...prev, ...newImages].slice(0, 12)); // Max 12 images for managers
   };
 
   const removeImage = (imageId) => {
@@ -130,7 +130,7 @@ const AddVenuePage = () => {
     console.log('Venue Data:', formData);
     console.log('Images:', images);
     alert('Venue submitted for owner approval! You will be notified once approved.');
-    navigate('/agent/dashboard');
+    navigate('/manager/dashboard'); // Updated navigation
   };
 
   return (
@@ -162,14 +162,14 @@ const AddVenuePage = () => {
                 fontWeight: 'bold',
                 color: '#2d3748',
                 margin: '0 0 0.25rem 0'
-              }}>Add New Venue</h1>
+              }}>Manager - Add New Venue</h1>
               <p style={{
                 color: '#718096',
                 margin: '0'
               }}>Submit venue for owner approval</p>
             </div>
             <button
-              onClick={() => navigate('/agent/dashboard')}
+              onClick={() => navigate('/manager/dashboard')} // Updated navigation
               style={{
                 color: '#805ad5',
                 background: 'none',
@@ -644,222 +644,6 @@ const AddVenuePage = () => {
             </div>
           </div>
 
-          {/* Contact Information */}
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-            padding: '1.5rem'
-          }}>
-            <h3 style={{
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              marginBottom: '1.5rem',
-              color: '#805ad5'
-            }}>Venue Contact Information</h3>
-            
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-              gap: '1.5rem'
-            }}>
-              <div>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  color: '#4a5568',
-                  marginBottom: '0.5rem'
-                }}>
-                  Contact Person *
-                </label>
-                <input
-                  type="text"
-                  name="contactPerson"
-                  value={formData.contactPerson}
-                  onChange={handleInputChange}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = '#805ad5'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                  placeholder="Venue manager/contact person"
-                />
-              </div>
-
-              <div>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  color: '#4a5568',
-                  marginBottom: '0.5rem'
-                }}>
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  name="contactPhone"
-                  value={formData.contactPhone}
-                  onChange={handleInputChange}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = '#805ad5'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                  placeholder="Contact phone number"
-                />
-              </div>
-
-              <div>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  color: '#4a5568',
-                  marginBottom: '0.5rem'
-                }}>
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  name="contactEmail"
-                  value={formData.contactEmail}
-                  onChange={handleInputChange}
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = '#805ad5'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                  placeholder="Contact email address"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Availability */}
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-            padding: '1.5rem'
-          }}>
-            <h3 style={{
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              marginBottom: '1.5rem',
-              color: '#805ad5'
-            }}>Venue Availability</h3>
-            
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-              gap: '1.5rem'
-            }}>
-              <div>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  color: '#4a5568',
-                  marginBottom: '0.5rem'
-                }}>
-                  Available From
-                </label>
-                <input
-                  type="date"
-                  name="availableFrom"
-                  value={formData.availableFrom}
-                  onChange={handleInputChange}
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = '#805ad5'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                />
-              </div>
-
-              <div>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.9rem',
-                  fontWeight: '600',
-                  color: '#4a5568',
-                  marginBottom: '0.5rem'
-                }}>
-                  Available To
-                </label>
-                <input
-                  type="date"
-                  name="availableTo"
-                  value={formData.availableTo}
-                  onChange={handleInputChange}
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = '#805ad5'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                />
-              </div>
-            </div>
-
-            <div style={{
-              marginTop: '1rem',
-              background: '#f7fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '8px',
-              padding: '1rem'
-            }}>
-              <h4 style={{
-                fontWeight: '600',
-                color: '#4a5568',
-                marginBottom: '0.5rem'
-              }}>Additional Notes</h4>
-              <textarea
-                style={{
-                  width: '100%',
-                  padding: '0.75rem',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  fontSize: '1rem',
-                  resize: 'vertical',
-                  transition: 'all 0.3s ease'
-                }}
-                onFocus={(e) => e.target.style.borderColor = '#805ad5'}
-                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                rows="3"
-                placeholder="Any special instructions, booking policies, or additional information for the venue..."
-              ></textarea>
-            </div>
-          </div>
-
           {/* Submit Button */}
           <div style={{
             display: 'flex',
@@ -868,7 +652,7 @@ const AddVenuePage = () => {
           }}>
             <button
               type="button"
-              onClick={() => navigate('/agent/dashboard')}
+              onClick={() => navigate('/manager/dashboard')} // Updated navigation
               style={{
                 padding: '0.75rem 1.5rem',
                 border: '1px solid #e2e8f0',
