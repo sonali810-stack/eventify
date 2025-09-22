@@ -1,65 +1,60 @@
-// src/pages/owner/AddPropertyPage.js
+// src/pages/owner/AddPropertyPage.js (Updated with Professional CSS)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const AddPropertyPage = () => {
   const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     propertyName: '',
     propertyType: '',
     location: '',
-    address: '',
     capacity: '',
     pricePerDay: '',
+    address: '',
     description: '',
     amenities: [],
-    contactPerson: '',
-    contactPhone: '',
-    contactEmail: '',
-    availableFrom: '',
-    availableTo: ''
+    commissionRate: '',
+    images: []
   });
-
-  const [images, setImages] = useState([]);
-  const [dragActive, setDragActive] = useState(false);
 
   const propertyTypes = [
     'Wedding Hall',
-    'Banquet Hall',
+    'Banquet Hall', 
     'Conference Center',
     'Resort',
-    'Garden',
+    'Garden Venue',
     'Hotel',
+    'Community Center',
     'Restaurant',
-    'Rooftop',
-    'Beach Resort',
-    'Heritage Property'
+    'Farm House',
+    'Beach Venue'
   ];
 
-  const amenityOptions = [
+  const availableAmenities = [
     'Air Conditioning',
     'Parking',
-    'WiFi',
+    'Catering Service',
     'Sound System',
+    'Lighting',
     'Stage',
-    'Dance Floor',
-    'Kitchen',
-    'Bar',
-    'Swimming Pool',
-    'Garden',
-    'Photography Area',
-    'Bridal Room',
+    'WiFi',
+    'Generator',
     'Security',
-    'Valet Service',
-    'Catering Service'
+    'Washrooms',
+    'Green Room',
+    'Bar',
+    'Kitchen',
+    'Garden Area',
+    'Swimming Pool',
+    'Valet Service'
   ];
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
   };
 
   const handleAmenityChange = (amenity) => {
@@ -71,383 +66,622 @@ const AddPropertyPage = () => {
     }));
   };
 
-  const handleDrag = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    
-    const files = Array.from(e.dataTransfer.files);
-    handleFiles(files);
-  };
-
-  const handleFileInput = (e) => {
+  const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
-    handleFiles(files);
-  };
-
-  const handleFiles = (files) => {
-    const imageFiles = files.filter(file => file.type.startsWith('image/'));
-    const newImages = imageFiles.map(file => ({
-      file,
-      url: URL.createObjectURL(file),
-      id: Math.random().toString(36).substr(2, 9)
+    setFormData(prev => ({
+      ...prev,
+      images: [...prev.images, ...files]
     }));
-    
-    setImages(prev => [...prev, ...newImages].slice(0, 10)); // Max 10 images
-  };
-
-  const removeImage = (imageId) => {
-    setImages(prev => {
-      const updated = prev.filter(img => img.id !== imageId);
-      // Clean up object URLs
-      const removed = prev.find(img => img.id === imageId);
-      if (removed) {
-        URL.revokeObjectURL(removed.url);
-      }
-      return updated;
-    });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Form Data:', formData);
-    console.log('Images:', images);
-    alert('Property added successfully! Images uploaded.');
+    alert('Property added successfully!');
     navigate('/owner/dashboard');
   };
 
+  const nextStep = () => {
+    if (currentStep < 3) setCurrentStep(currentStep + 1);
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) setCurrentStep(currentStep - 1);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
-      {/* Header */}
-      <div className="bg-white shadow-lg border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #e6fffa 0%, #c6f6d5 100%)',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      padding: '2rem 0'
+    }}>
+      <div style={{
+        maxWidth: '800px',
+        margin: '0 auto',
+        padding: '0 2rem'
+      }}>
+        {/* Header */}
+        <div style={{
+          background: 'white',
+          borderRadius: '16px',
+          boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+          padding: '2rem',
+          marginBottom: '2rem'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '1.5rem'
+          }}>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Add New Property</h1>
-              <p className="text-gray-600">Create a new property listing with images</p>
+              <h1 style={{
+                fontSize: '2rem',
+                fontWeight: 'bold',
+                color: '#2d3748',
+                margin: '0 0 0.5rem 0'
+              }}>Add New Property</h1>
+              <p style={{
+                color: '#718096',
+                margin: '0'
+              }}>Create a new property listing with images and details</p>
             </div>
             <button
               onClick={() => navigate('/owner/dashboard')}
-              className="text-green-600 hover:text-green-800 font-medium"
+              style={{
+                background: '#e2e8f0',
+                color: '#4a5568',
+                border: 'none',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: '600',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#cbd5e0'}
+              onMouseOut={(e) => e.target.style.background = '#e2e8f0'}
             >
               ← Back to Dashboard
             </button>
           </div>
-        </div>
-      </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Basic Information */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-6 text-green-700">Basic Information</h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Property Name *
-                </label>
-                <input
-                  type="text"
-                  name="propertyName"
-                  value={formData.propertyName}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Enter property name"
-                />
+          {/* Step Indicator */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '1rem',
+            marginBottom: '2rem'
+          }}>
+            {[1, 2, 3].map((step) => (
+              <div key={step} style={{
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+                <div style={{
+                  width: '2.5rem',
+                  height: '2.5rem',
+                  borderRadius: '50%',
+                  background: currentStep >= step ? '#38a169' : '#e2e8f0',
+                  color: currentStep >= step ? 'white' : '#a0aec0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '1rem',
+                  fontWeight: '600'
+                }}>{step}</div>
+                {step < 3 && (
+                  <div style={{
+                    width: '3rem',
+                    height: '2px',
+                    background: currentStep > step ? '#38a169' : '#e2e8f0',
+                    margin: '0 1rem'
+                  }}></div>
+                )}
               </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Property Type *
-                </label>
-                <select
-                  name="propertyType"
-                  value={formData.propertyType}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                >
-                  <option value="">Select property type</option>
-                  {propertyTypes.map((type) => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Location (City) *
-                </label>
-                <input
-                  type="text"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Enter city name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Capacity (Guests) *
-                </label>
-                <input
-                  type="number"
-                  name="capacity"
-                  value={formData.capacity}
-                  onChange={handleInputChange}
-                  required
-                  min="1"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Enter maximum capacity"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price per Day (₹) *
-                </label>
-                <input
-                  type="number"
-                  name="pricePerDay"
-                  value={formData.pricePerDay}
-                  onChange={handleInputChange}
-                  required
-                  min="1"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Enter price per day"
-                />
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Complete Address *
-              </label>
-              <textarea
-                name="address"
-                value={formData.address}
-                onChange={handleInputChange}
-                required
-                rows="3"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Enter complete address with landmarks"
-              ></textarea>
-            </div>
-
-            <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Property Description
-              </label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                rows="4"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Describe your property, its unique features, and what makes it special..."
-              ></textarea>
-            </div>
+            ))}
           </div>
+          
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '0.9rem',
+            color: '#64748b',
+            fontWeight: '600'
+          }}>
+            <span style={{ color: currentStep >= 1 ? '#38a169' : '#64748b' }}>Basic Info</span>
+            <span style={{ color: currentStep >= 2 ? '#38a169' : '#64748b' }}>Details & Amenities</span>
+            <span style={{ color: currentStep >= 3 ? '#38a169' : '#64748b' }}>Images & Pricing</span>
+          </div>
+        </div>
 
-          {/* Property Images */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-6 text-green-700">Property Images</h3>
-            
-            {/* Image Upload Area */}
-            <div 
-              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                dragActive 
-                  ? 'border-green-400 bg-green-50' 
-                  : 'border-gray-300 hover:border-green-400'
-              }`}
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-            >
-              <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <div className="mt-4">
-                <label htmlFor="image-upload" className="cursor-pointer">
-                  <span className="mt-2 block text-sm font-medium text-gray-900">
-                    Drop images here or click to upload
-                  </span>
-                  <input 
-                    id="image-upload" 
-                    name="image-upload" 
-                    type="file" 
-                    className="sr-only" 
-                    multiple 
-                    accept="image/*"
-                    onChange={handleFileInput}
+        {/* Form Content */}
+        <div style={{
+          background: 'white',
+          borderRadius: '16px',
+          boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+          padding: '2.5rem'
+        }}>
+          <form onSubmit={handleSubmit}>
+            {/* Step 1: Basic Information */}
+            {currentStep === 1 && (
+              <div>
+                <h3 style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 'bold',
+                  color: '#2d3748',
+                  marginBottom: '2rem',
+                  textAlign: 'center'
+                }}>🏢 Basic Information</h3>
+
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '1.5rem',
+                  marginBottom: '2rem'
+                }}>
+                  <div>
+                    <label style={{
+                      display: 'block',
+                      fontSize: '1rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      marginBottom: '0.5rem'
+                    }}>Property Name *</label>
+                    <input
+                      type="text"
+                      name="propertyName"
+                      value={formData.propertyName}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem',
+                        border: '2px solid #e2e8f0',
+                        borderRadius: '8px',
+                        fontSize: '1rem',
+                        transition: 'border-color 0.3s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#38a169'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                      placeholder="Enter property name"
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{
+                      display: 'block',
+                      fontSize: '1rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      marginBottom: '0.5rem'
+                    }}>Property Type *</label>
+                    <select
+                      name="propertyType"
+                      value={formData.propertyType}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem',
+                        border: '2px solid #e2e8f0',
+                        borderRadius: '8px',
+                        fontSize: '1rem',
+                        backgroundColor: 'white'
+                      }}
+                    >
+                      <option value="">Select property type</option>
+                      {propertyTypes.map((type) => (
+                        <option key={type} value={type}>{type}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '1.5rem',
+                  marginBottom: '2rem'
+                }}>
+                  <div>
+                    <label style={{
+                      display: 'block',
+                      fontSize: '1rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      marginBottom: '0.5rem'
+                    }}>Location (City) *</label>
+                    <input
+                      type="text"
+                      name="location"
+                      value={formData.location}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem',
+                        border: '2px solid #e2e8f0',
+                        borderRadius: '8px',
+                        fontSize: '1rem'
+                      }}
+                      placeholder="Enter city name"
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{
+                      display: 'block',
+                      fontSize: '1rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      marginBottom: '0.5rem'
+                    }}>Capacity (Guests) *</label>
+                    <input
+                      type="number"
+                      name="capacity"
+                      value={formData.capacity}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem',
+                        border: '2px solid #e2e8f0',
+                        borderRadius: '8px',
+                        fontSize: '1rem'
+                      }}
+                      placeholder="Maximum capacity"
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: '2rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    color: '#4a5568',
+                    marginBottom: '0.5rem'
+                  }}>Complete Address *</label>
+                  <textarea
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    required
+                    rows="4"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem',
+                      border: '2px solid #e2e8f0',
+                      borderRadius: '8px',
+                      fontSize: '1rem',
+                      resize: 'vertical'
+                    }}
+                    placeholder="Enter complete address with landmarks"
                   />
-                </label>
-                <p className="mt-1 text-xs text-gray-500">PNG, JPG, JPEG up to 5MB each (Max 10 images)</p>
-              </div>
-            </div>
-
-            {/* Image Preview Grid */}
-            {images.length > 0 && (
-              <div className="mt-6">
-                <h4 className="font-medium text-gray-700 mb-3">Uploaded Images ({images.length}/10)</h4>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {images.map((image) => (
-                    <div key={image.id} className="relative group">
-                      <img
-                        src={image.url}
-                        alt="Property"
-                        className="w-full h-32 object-cover rounded-lg border border-gray-200"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(image.id)}
-                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
                 </div>
               </div>
             )}
-          </div>
 
-          {/* Amenities */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-6 text-green-700">Amenities</h3>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {amenityOptions.map((amenity) => (
-                <label key={amenity} className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.amenities.includes(amenity)}
-                    onChange={() => handleAmenityChange(amenity)}
-                    className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+            {/* Step 2: Details & Amenities */}
+            {currentStep === 2 && (
+              <div>
+                <h3 style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 'bold',
+                  color: '#2d3748',
+                  marginBottom: '2rem',
+                  textAlign: 'center'
+                }}>📝 Details & Amenities</h3>
+
+                <div style={{ marginBottom: '2rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    color: '#4a5568',
+                    marginBottom: '0.5rem'
+                  }}>Property Description *</label>
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    required
+                    rows="6"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem',
+                      border: '2px solid #e2e8f0',
+                      borderRadius: '8px',
+                      fontSize: '1rem',
+                      resize: 'vertical'
+                    }}
+                    placeholder="Describe your property, its unique features, and what makes it special..."
                   />
-                  <span className="text-sm text-gray-700">{amenity}</span>
-                </label>
-              ))}
+                </div>
+
+                <div style={{ marginBottom: '2rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    color: '#4a5568',
+                    marginBottom: '1rem'
+                  }}>Available Amenities</label>
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                    gap: '0.75rem'
+                  }}>
+                    {availableAmenities.map((amenity) => (
+                      <label
+                        key={amenity}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          padding: '0.75rem',
+                          border: formData.amenities.includes(amenity) ? '2px solid #38a169' : '2px solid #e2e8f0',
+                          borderRadius: '8px',
+                          cursor: 'pointer',
+                          transition: 'all 0.3s ease',
+                          backgroundColor: formData.amenities.includes(amenity) ? '#f0fdf4' : 'white'
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.amenities.includes(amenity)}
+                          onChange={() => handleAmenityChange(amenity)}
+                          style={{ 
+                            marginRight: '0.5rem', 
+                            accentColor: '#38a169',
+                            transform: 'scale(1.2)'
+                          }}
+                        />
+                        <span style={{
+                          fontSize: '0.9rem',
+                          fontWeight: formData.amenities.includes(amenity) ? '600' : '500',
+                          color: formData.amenities.includes(amenity) ? '#2f855a' : '#4a5568'
+                        }}>{amenity}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: Images & Pricing */}
+            {currentStep === 3 && (
+              <div>
+                <h3 style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 'bold',
+                  color: '#2d3748',
+                  marginBottom: '2rem',
+                  textAlign: 'center'
+                }}>💰 Pricing & Images</h3>
+
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '1.5rem',
+                  marginBottom: '2rem'
+                }}>
+                  <div>
+                    <label style={{
+                      display: 'block',
+                      fontSize: '1rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      marginBottom: '0.5rem'
+                    }}>Price per Day (₹) *</label>
+                    <input
+                      type="number"
+                      name="pricePerDay"
+                      value={formData.pricePerDay}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem',
+                        border: '2px solid #e2e8f0',
+                        borderRadius: '8px',
+                        fontSize: '1rem'
+                      }}
+                      placeholder="Enter price per day"
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{
+                      display: 'block',
+                      fontSize: '1rem',
+                      fontWeight: '600',
+                      color: '#4a5568',
+                      marginBottom: '0.5rem'
+                    }}>Commission Rate (%) *</label>
+                    <select
+                      name="commissionRate"
+                      value={formData.commissionRate}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem',
+                        border: '2px solid #e2e8f0',
+                        borderRadius: '8px',
+                        fontSize: '1rem',
+                        backgroundColor: 'white'
+                      }}
+                    >
+                      <option value="">Select commission rate</option>
+                      <option value="10">10%</option>
+                      <option value="15">15%</option>
+                      <option value="20">20%</option>
+                      <option value="25">25%</option>
+                      <option value="30">30%</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: '2rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    color: '#4a5568',
+                    marginBottom: '0.5rem'
+                  }}>Property Images</label>
+                  <div style={{
+                    border: '2px dashed #cbd5e0',
+                    borderRadius: '12px',
+                    padding: '2rem',
+                    textAlign: 'center',
+                    background: '#f8fafc'
+                  }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📷</div>
+                    <p style={{
+                      color: '#64748b',
+                      marginBottom: '1rem',
+                      fontSize: '1.1rem'
+                    }}>
+                      Drag and drop images here or click to upload
+                    </p>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      style={{
+                        display: 'none'
+                      }}
+                      id="image-upload"
+                    />
+                    <label
+                      htmlFor="image-upload"
+                      style={{
+                        background: '#38a169',
+                        color: 'white',
+                        padding: '0.75rem 2rem',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: '600',
+                        display: 'inline-block',
+                        transition: 'all 0.3s ease'
+                      }}
+                      onMouseOver={(e) => e.target.style.background = '#2f855a'}
+                      onMouseOut={(e) => e.target.style.background = '#38a169'}
+                    >
+                      Choose Images
+                    </label>
+                    {formData.images.length > 0 && (
+                      <p style={{
+                        color: '#38a169',
+                        marginTop: '1rem',
+                        fontWeight: '600'
+                      }}>
+                        {formData.images.length} image(s) selected
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginTop: '3rem',
+              paddingTop: '2rem',
+              borderTop: '1px solid #e2e8f0'
+            }}>
+              <button
+                type="button"
+                onClick={prevStep}
+                disabled={currentStep === 1}
+                style={{
+                  background: currentStep === 1 ? '#e2e8f0' : '#f8fafc',
+                  color: currentStep === 1 ? '#a0aec0' : '#4a5568',
+                  border: '2px solid #e2e8f0',
+                  padding: '0.875rem 2rem',
+                  borderRadius: '8px',
+                  cursor: currentStep === 1 ? 'not-allowed' : 'pointer',
+                  fontWeight: '600',
+                  fontSize: '1rem',
+                  transition: 'all 0.3s ease'
+                }}
+              >
+                ← Previous
+              </button>
+
+              <div style={{
+                display: 'flex',
+                gap: '0.5rem'
+              }}>
+                {[1, 2, 3].map((step) => (
+                  <div
+                    key={step}
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      background: currentStep >= step ? '#38a169' : '#e2e8f0'
+                    }}
+                  ></div>
+                ))}
+              </div>
+
+              {currentStep < 3 ? (
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  style={{
+                    background: '#38a169',
+                    color: 'white',
+                    border: 'none',
+                    padding: '0.875rem 2rem',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: '600',
+                    fontSize: '1rem',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseOver={(e) => e.target.style.background = '#2f855a'}
+                  onMouseOut={(e) => e.target.style.background = '#38a169'}
+                >
+                  Next →
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  style={{
+                    background: 'linear-gradient(135deg, #38a169, #48bb78)',
+                    color: 'white',
+                    border: 'none',
+                    padding: '0.875rem 2rem',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: '600',
+                    fontSize: '1rem',
+                    boxShadow: '0 4px 15px rgba(56, 161, 105, 0.3)',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseOver={(e) => {
+                    e.target.style.transform = 'translateY(-2px)';
+                    e.target.style.boxShadow = '0 8px 25px rgba(56, 161, 105, 0.4)';
+                  }}
+                  onMouseOut={(e) => {
+                    e.target.style.transform = 'translateY(0)';
+                    e.target.style.boxShadow = '0 4px 15px rgba(56, 161, 105, 0.3)';
+                  }}
+                >
+                  🚀 Add Property
+                </button>
+              )}
             </div>
-          </div>
-
-          {/* Contact Information */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-6 text-green-700">Contact Information</h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Contact Person *
-                </label>
-                <input
-                  type="text"
-                  name="contactPerson"
-                  value={formData.contactPerson}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Contact person name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  name="contactPhone"
-                  value={formData.contactPhone}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Contact phone number"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  name="contactEmail"
-                  value={formData.contactEmail}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Contact email address"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Availability */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-6 text-green-700">Availability</h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Available From
-                </label>
-                <input
-                  type="date"
-                  name="availableFrom"
-                  value={formData.availableFrom}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Available To
-                </label>
-                <input
-                  type="date"
-                  name="availableTo"
-                  value={formData.availableTo}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Submit Button */}
-          <div className="flex justify-end space-x-4">
-            <button
-              type="button"
-              onClick={() => navigate('/owner/dashboard')}
-              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
-            >
-              Add Property
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -1,15 +1,18 @@
-// src/App.js
+// src/App.js (Updated - Include Manager routes)
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 // Pages
 import LoginRegisterPage from './pages/LoginRegisterPage';
 
-// Manager Pages (formerly Agent)
+// Agency Pages
+import AgencyLoginPage from './pages/agency/AgencyLoginPage';
+import AgencyRegisterPage from './pages/agency/AgencyRegisterPage';
+import AgencyDashboard from './pages/agency/AgencyDashboard';
+
+// Manager Pages (Login only - created by owners)
 import ManagerLoginPage from './pages/manager/ManagerLoginPage';
-import ManagerRegisterPage from './pages/manager/ManagerRegisterPage';
 import ManagerDashboard from './pages/manager/ManagerDashboard';
-import AddVenuePage from './pages/manager/AddVenuePage';
 
 // Owner Pages
 import OwnerLoginPage from './pages/owner/OwnerLoginPage';
@@ -25,11 +28,14 @@ function App() {
           {/* Main Routes - Direct Login/Register */}
           <Route path="/" element={<LoginRegisterPage />} />
           
-          {/* Manager Routes (formerly Agent) */}
+          {/* Agency Routes */}
+          <Route path="/agency/login" element={<AgencyLoginPage />} />
+          <Route path="/agency/register" element={<AgencyRegisterPage />} />
+          <Route path="/agency/dashboard" element={<AgencyDashboard />} />
+          
+          {/* Manager Routes (Login only) */}
           <Route path="/manager/login" element={<ManagerLoginPage />} />
-          <Route path="/manager/register" element={<ManagerRegisterPage />} />
           <Route path="/manager/dashboard" element={<ManagerDashboard />} />
-          <Route path="/manager/add-venue" element={<AddVenuePage />} />
           
           {/* Owner Routes */}
           <Route path="/owner/login" element={<OwnerLoginPage />} />

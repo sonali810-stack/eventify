@@ -1,4 +1,4 @@
-// src/pages/LoginRegisterPage.js
+// src/pages/LoginRegisterPage.js (Updated - 3 sections with Manager login-only)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -16,16 +16,22 @@ const LoginRegisterPage = () => {
     setShowUserTypeModal(false);
     
     if (actionType === 'login') {
-      if (userType === 'manager') {
-        navigate('/manager/login');
+      if (userType === 'agency') {
+        navigate('/agency/login');
       } else if (userType === 'owner') {
         navigate('/owner/login');
+      } else if (userType === 'manager') {
+        navigate('/manager/login');
       }
     } else if (actionType === 'register') {
-      if (userType === 'manager') {
-        navigate('/manager/register');
+      if (userType === 'agency') {
+        navigate('/agency/register');
       } else if (userType === 'owner') {
         navigate('/owner/register');
+      } else if (userType === 'manager') {
+        // Manager can't register - show message
+        alert('Managers cannot register directly. Please contact a property owner to create your manager account.');
+        return;
       }
     }
   };
@@ -177,18 +183,18 @@ const LoginRegisterPage = () => {
               fontSize: '1.5rem',
               fontWeight: 'bold',
               color: '#10b981'
-            }}>100+</div>
+            }}>50+</div>
             <div style={{
               fontSize: '0.8rem',
               color: '#64748b'
-            }}>Managers</div>
+            }}>Agencies</div>
           </div>
           <div style={{ textAlign: 'center' }}>
             <div style={{
               fontSize: '1.5rem',
               fontWeight: 'bold',
               color: '#f59e0b'
-            }}>50+</div>
+            }}>25+</div>
             <div style={{
               fontSize: '0.8rem',
               color: '#64748b'
@@ -197,7 +203,7 @@ const LoginRegisterPage = () => {
         </div>
       </div>
 
-      {/* User Type Selection Modal */}
+      {/* User Type Selection Modal - UPDATED with 3 sections */}
       {showUserTypeModal && (
         <div style={{
           position: 'fixed',
@@ -217,8 +223,10 @@ const LoginRegisterPage = () => {
             borderRadius: '16px',
             padding: '2.5rem',
             width: '90%',
-            maxWidth: '450px',
-            boxShadow: '0 25px 50px rgba(0,0,0,0.25)'
+            maxWidth: '500px',
+            boxShadow: '0 25px 50px rgba(0,0,0,0.25)',
+            maxHeight: '80vh',
+            overflowY: 'auto'
           }}>
             <h3 style={{
               fontSize: '1.8rem',
@@ -231,8 +239,9 @@ const LoginRegisterPage = () => {
             </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {/* Management Agency Option */}
               <button
-                onClick={() => handleUserTypeSelection('manager')}
+                onClick={() => handleUserTypeSelection('agency')}
                 style={{
                   width: '100%',
                   padding: '1.5rem',
@@ -265,14 +274,18 @@ const LoginRegisterPage = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
-                  }}>👥</div>
+                  }}>🏢</div>
                   <div>
-                    <h4 style={{ fontWeight: '700', color: '#1e293b', margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>Manager</h4>
-                    <p style={{ fontSize: '0.95rem', color: '#64748b', margin: '0' }}>Help property owners manage venues</p>
+                    <h4 style={{ fontWeight: '700', color: '#1e293b', margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>Management Agency</h4>
+                    <p style={{ fontSize: '0.95rem', color: '#64748b', margin: '0' }}>Browse properties, choose commission, manage events</p>
+                    {actionType === 'register' && (
+                      <p style={{ fontSize: '0.85rem', color: '#8b5cf6', margin: '0.25rem 0 0 0', fontWeight: '600' }}>✅ Full Registration Available</p>
+                    )}
                   </div>
                 </div>
               </button>
 
+              {/* Property Owner Option */}
               <button
                 onClick={() => handleUserTypeSelection('owner')}
                 style={{
@@ -307,10 +320,77 @@ const LoginRegisterPage = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
-                  }}>🏢</div>
+                  }}>🏠</div>
                   <div>
                     <h4 style={{ fontWeight: '700', color: '#1e293b', margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>Property Owner</h4>
-                    <p style={{ fontSize: '0.95rem', color: '#64748b', margin: '0' }}>List and manage your venues</p>
+                    <p style={{ fontSize: '0.95rem', color: '#64748b', margin: '0' }}>List properties, assign agencies, create managers</p>
+                    {actionType === 'register' && (
+                      <p style={{ fontSize: '0.85rem', color: '#10b981', margin: '0.25rem 0 0 0', fontWeight: '600' }}>✅ Full Registration Available</p>
+                    )}
+                  </div>
+                </div>
+              </button>
+
+              {/* Manager Option - LOGIN ONLY */}
+              <button
+                onClick={() => handleUserTypeSelection('manager')}
+                style={{
+                  width: '100%',
+                  padding: '1.5rem',
+                  border: '2px solid #e2e8f0',
+                  borderRadius: '12px',
+                  background: actionType === 'register' ? '#f8fafc' : 'white',
+                  cursor: actionType === 'register' ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.3s ease',
+                  textAlign: 'left',
+                  opacity: actionType === 'register' ? 0.6 : 1
+                }}
+                onMouseOver={(e) => {
+                  if (actionType === 'login') {
+                    e.target.style.borderColor = '#3182ce';
+                    e.target.style.background = '#eff6ff';
+                    e.target.style.transform = 'translateY(-2px)';
+                  }
+                }}
+                onMouseOut={(e) => {
+                  if (actionType === 'login') {
+                    e.target.style.borderColor = '#e2e8f0';
+                    e.target.style.background = 'white';
+                    e.target.style.transform = 'translateY(0)';
+                  }
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div style={{ 
+                    fontSize: '2.5rem', 
+                    marginRight: '1.5rem',
+                    width: '60px',
+                    height: '60px',
+                    background: actionType === 'register' 
+                      ? 'linear-gradient(135deg, #9ca3af, #6b7280)' 
+                      : 'linear-gradient(135deg, #3182ce, #2563eb)',
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>👤</div>
+                  <div>
+                    <h4 style={{ 
+                      fontWeight: '700', 
+                      color: actionType === 'register' ? '#6b7280' : '#1e293b', 
+                      margin: '0 0 0.5rem 0', 
+                      fontSize: '1.2rem' 
+                    }}>Manager</h4>
+                    <p style={{ 
+                      fontSize: '0.95rem', 
+                      color: actionType === 'register' ? '#9ca3af' : '#64748b', 
+                      margin: '0' 
+                    }}>Assigned by property owners to manage venues</p>
+                    {actionType === 'register' ? (
+                      <p style={{ fontSize: '0.85rem', color: '#ef4444', margin: '0.25rem 0 0 0', fontWeight: '600' }}>❌ Registration Not Available</p>
+                    ) : (
+                      <p style={{ fontSize: '0.85rem', color: '#3182ce', margin: '0.25rem 0 0 0', fontWeight: '600' }}>🔐 Login Only</p>
+                    )}
                   </div>
                 </div>
               </button>
