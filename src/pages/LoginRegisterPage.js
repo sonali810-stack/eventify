@@ -1,4 +1,4 @@
-// src/pages/LoginRegisterPage.js (Login/Register Priority + Better Fonts)
+// src/pages/LoginRegisterPage.js (Changed "Sign In" to "Login")
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -70,7 +70,7 @@ const LoginRegisterPage = () => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '2rem',
-        fontFamily: '"Poppins", "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
+        fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif'
       }}>
         <div style={{
           background: 'white',
@@ -104,8 +104,7 @@ const LoginRegisterPage = () => {
                 fontWeight: '700',
                 color: '#0f172a',
                 margin: '0',
-                letterSpacing: '-0.025em',
-                fontFamily: '"Poppins", sans-serif'
+                letterSpacing: '-0.025em'
               }}>Eventify</h1>
             </div>
             <p style={{
@@ -113,8 +112,7 @@ const LoginRegisterPage = () => {
               fontSize: '0.8rem',
               margin: '0',
               fontWeight: '500',
-              letterSpacing: '0.05em',
-              fontFamily: '"Inter", sans-serif'
+              letterSpacing: '0.05em'
             }}>PROFESSIONAL EVENT MANAGEMENT</p>
           </div>
 
@@ -137,24 +135,21 @@ const LoginRegisterPage = () => {
             fontSize: '1.5rem',
             fontWeight: '700',
             color: '#0f172a',
-            margin: '0 0 0.5rem 0',
-            fontFamily: '"Poppins", sans-serif'
+            margin: '0 0 0.5rem 0'
           }}>Welcome</h2>
 
           <h3 style={{
             fontSize: '1.1rem',
             fontWeight: '600',
             color: selectedRole.color,
-            margin: '0 0 0.75rem 0',
-            fontFamily: '"Inter", sans-serif'
+            margin: '0 0 0.75rem 0'
           }}>{selectedRole.title}</h3>
 
           <p style={{
             color: '#64748b',
             fontSize: '0.95rem',
             margin: '0 0 2rem 0',
-            lineHeight: '1.5',
-            fontFamily: '"Inter", sans-serif'
+            lineHeight: '1.5'
           }}>{selectedRole.description}</p>
 
           <div style={{
@@ -175,8 +170,7 @@ const LoginRegisterPage = () => {
                   fontSize: '0.95rem',
                   fontWeight: '600',
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  fontFamily: '"Poppins", sans-serif'
+                  transition: 'all 0.2s ease'
                 }}
                 onMouseOver={(e) => e.target.style.opacity = '0.9'}
                 onMouseOut={(e) => e.target.style.opacity = '1'}
@@ -197,8 +191,7 @@ const LoginRegisterPage = () => {
                 fontSize: '0.95rem',
                 fontWeight: '600',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                fontFamily: '"Poppins", sans-serif'
+                transition: 'all 0.2s ease'
               }}
               onMouseOver={(e) => {
                 if (selectedRole.canRegister) {
@@ -215,7 +208,7 @@ const LoginRegisterPage = () => {
                 }
               }}
             >
-              Sign In
+              Login
             </button>
           </div>
 
@@ -228,8 +221,7 @@ const LoginRegisterPage = () => {
               marginBottom: '1.5rem',
               fontSize: '0.85rem',
               color: '#64748b',
-              textAlign: 'left',
-              fontFamily: '"Inter", sans-serif'
+              textAlign: 'left'
             }}>
               <strong>Note:</strong> Manager accounts are created and assigned by Property Owners. 
               Contact your property owner if you need access.
@@ -245,8 +237,7 @@ const LoginRegisterPage = () => {
               fontSize: '0.9rem',
               cursor: 'pointer',
               padding: '0.5rem',
-              transition: 'color 0.2s ease',
-              fontFamily: '"Inter", sans-serif'
+              transition: 'color 0.2s ease'
             }}
             onMouseOver={(e) => e.target.style.color = '#374151'}
             onMouseOut={(e) => e.target.style.color = '#64748b'}
@@ -266,7 +257,7 @@ const LoginRegisterPage = () => {
     }}>
       {/* Hero Section */}
       <div style={{
-        padding: '3rem 2rem 2rem 2rem',
+        padding: '4rem 2rem 3rem 2rem',
         textAlign: 'center',
         background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
         color: 'white',
@@ -292,7 +283,6 @@ const LoginRegisterPage = () => {
           position: 'relative',
           zIndex: '10'
         }}>
-          {/* Logo */}
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -317,8 +307,7 @@ const LoginRegisterPage = () => {
                 fontWeight: '800',
                 margin: '0',
                 letterSpacing: '-0.02em',
-                textShadow: '0 4px 20px rgba(0,0,0,0.3)',
-                fontFamily: '"Poppins", sans-serif'
+                textShadow: '0 4px 20px rgba(0,0,0,0.3)'
               }}>Eventify</h1>
               <p style={{
                 fontSize: '1rem',
@@ -326,8 +315,7 @@ const LoginRegisterPage = () => {
                 opacity: '0.9',
                 fontWeight: '500',
                 letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                fontFamily: '"Inter", sans-serif'
+                textTransform: 'uppercase'
               }}>Make Every Event Extraordinary</p>
             </div>
           </div>
@@ -338,83 +326,25 @@ const LoginRegisterPage = () => {
             margin: '0 0 1rem 0',
             letterSpacing: '-0.02em',
             textShadow: '0 2px 10px rgba(0,0,0,0.2)',
-            lineHeight: '1.1',
-            fontFamily: '"Poppins", sans-serif'
+            lineHeight: '1.1'
           }}>Your Dream Events, Perfectly Planned</h2>
           
           <p style={{
             fontSize: '1.3rem',
-            margin: '0 0 2rem 0',
+            margin: '0',
             opacity: '0.9',
             lineHeight: '1.5',
             maxWidth: '700px',
             marginLeft: 'auto',
             marginRight: 'auto',
-            fontFamily: '"Inter", sans-serif',
             fontWeight: '400'
           }}>
             Connect with beautiful venues and expert planners to create unforgettable experiences
           </p>
-
-          {/* Trust Numbers */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '3rem',
-            flexWrap: 'wrap',
-            marginTop: '2rem'
-          }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{
-                fontSize: '2.2rem',
-                fontWeight: '800',
-                marginBottom: '0.25rem',
-                textShadow: '0 2px 10px rgba(0,0,0,0.2)',
-                fontFamily: '"Poppins", sans-serif'
-              }}>10,000+</div>
-              <div style={{
-                fontSize: '0.9rem',
-                opacity: '0.9',
-                fontWeight: '500',
-                fontFamily: '"Inter", sans-serif'
-              }}>Happy Clients</div>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{
-                fontSize: '2.2rem',
-                fontWeight: '800',
-                marginBottom: '0.25rem',
-                textShadow: '0 2px 10px rgba(0,0,0,0.2)',
-                fontFamily: '"Poppins", sans-serif'
-              }}>500+</div>
-              <div style={{
-                fontSize: '0.9rem',
-                opacity: '0.9',
-                fontWeight: '500',
-                fontFamily: '"Inter", sans-serif'
-              }}>Beautiful Venues</div>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{
-                fontSize: '2.2rem',
-                fontWeight: '800',
-                marginBottom: '0.25rem',
-                textShadow: '0 2px 10px rgba(0,0,0,0.2)',
-                fontFamily: '"Poppins", sans-serif'
-              }}>50,000+</div>
-              <div style={{
-                fontSize: '0.9rem',
-                opacity: '0.9',
-                fontWeight: '500',
-                fontFamily: '"Inter", sans-serif'
-              }}>Successful Events</div>
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* MAIN LOGIN/REGISTER SECTION - NOW PRIORITY */}
+      {/* Login/Register Section */}
       <div style={{
         padding: '4rem 2rem',
         background: 'white',
@@ -429,7 +359,6 @@ const LoginRegisterPage = () => {
             fontWeight: '800',
             color: '#0f172a',
             margin: '0 0 1rem 0',
-            fontFamily: '"Poppins", sans-serif',
             letterSpacing: '-0.02em'
           }}>Join Our Platform</h3>
           
@@ -438,7 +367,6 @@ const LoginRegisterPage = () => {
             fontSize: '1.3rem',
             margin: '0 0 3rem 0',
             lineHeight: '1.5',
-            fontFamily: '"Inter", sans-serif',
             fontWeight: '400'
           }}>Choose your role to start creating amazing events</p>
 
@@ -459,23 +387,24 @@ const LoginRegisterPage = () => {
                   transition: 'all 0.3s ease',
                   background: 'white'
                 }}
-                onMouseOver={(e) => {
-                  e.target.style.borderColor = type.color;
-                  e.target.style.boxShadow = `0 15px 35px ${type.color}20`;
-                  e.target.style.transform = 'translateY(-5px)';
-                  e.target.style.background = type.bgColor;
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = type.color;
+                  e.currentTarget.style.boxShadow = `0 15px 35px ${type.color}20`;
+                  e.currentTarget.style.transform = 'translateY(-5px)';
+                  e.currentTarget.style.background = type.bgColor;
                 }}
-                onMouseOut={(e) => {
-                  e.target.style.borderColor = '#f1f5f9';
-                  e.target.style.boxShadow = 'none';
-                  e.target.style.transform = 'translateY(0)';
-                  e.target.style.background = 'white';
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#f1f5f9';
+                  e.currentTarget.style.boxShadow = 'none';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.background = 'white';
                 }}
               >
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '1.5rem'
+                  gap: '1.5rem',
+                  pointerEvents: 'none'
                 }}>
                   <div style={{
                     width: '80px',
@@ -497,15 +426,13 @@ const LoginRegisterPage = () => {
                       fontSize: '1.6rem',
                       fontWeight: '700',
                       color: '#0f172a',
-                      margin: '0 0 0.5rem 0',
-                      fontFamily: '"Poppins", sans-serif'
+                      margin: '0 0 0.5rem 0'
                     }}>{type.title}</h4>
                     <p style={{
                       color: '#64748b',
                       margin: '0',
                       fontSize: '1.1rem',
                       lineHeight: '1.4',
-                      fontFamily: '"Inter", sans-serif',
                       fontWeight: '400'
                     }}>{type.description}</p>
                   </div>
@@ -523,7 +450,7 @@ const LoginRegisterPage = () => {
         </div>
       </div>
 
-      {/* About Section - NOW SECONDARY */}
+      {/* About Section */}
       <div style={{
         padding: '4rem 2rem',
         textAlign: 'center',
@@ -539,8 +466,7 @@ const LoginRegisterPage = () => {
             color: '#0f172a',
             margin: '0 0 2rem 0',
             letterSpacing: '-0.02em',
-            lineHeight: '1.2',
-            fontFamily: '"Poppins", sans-serif'
+            lineHeight: '1.2'
           }}>Perfect for Every Celebration</h3>
           
           <div style={{
@@ -549,37 +475,34 @@ const LoginRegisterPage = () => {
             lineHeight: '1.7',
             marginBottom: '3rem',
             textAlign: 'left',
-            fontFamily: '"Inter", sans-serif',
             fontWeight: '400'
           }}>
             <p style={{ margin: '0 0 2rem 0' }}>
-              Whether you're planning a <span style={{ fontWeight: '600', fontFamily: '"Poppins", sans-serif' }}>magical wedding</span>, 
+              Whether you're planning a <strong>magical wedding</strong>, 
               corporate conference, birthday celebration, or educational workshop, Eventify connects you with the 
               perfect venues and expert professionals.
             </p>
             
             <p style={{ margin: '0 0 2rem 0' }}>
-              Our platform brings together <span style={{ fontWeight: '600', fontFamily: '"Poppins", sans-serif' }}>property owners</span>, 
-              <span style={{ fontWeight: '600', fontFamily: '"Poppins", sans-serif' }}> event management agencies</span>, 
-              and <span style={{ fontWeight: '600', fontFamily: '"Poppins", sans-serif' }}>venue managers</span> to create 
+              Our platform brings together <strong>property owners</strong>, 
+              <strong> event management agencies</strong>, 
+              and <strong>venue managers</strong> to create 
               seamless event experiences.
             </p>
             
             <p style={{ margin: '0' }}>
               From the first idea to the final celebration, we provide everything you need 
-              to make your events truly <span style={{ fontWeight: '600', fontFamily: '"Poppins", sans-serif' }}>extraordinary</span>.
+              to make your events truly <strong>extraordinary</strong>.
             </p>
           </div>
 
-          {/* Simple Benefits */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: '2rem',
             fontSize: '1rem',
             color: '#059669',
-            fontWeight: '600',
-            fontFamily: '"Inter", sans-serif'
+            fontWeight: '600'
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
               <span style={{ fontSize: '2rem' }}>✨</span>
@@ -602,8 +525,6 @@ const LoginRegisterPage = () => {
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-        
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-10px); }

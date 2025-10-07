@@ -1,4 +1,4 @@
-// src/pages/manager/ManagerDashboard.js (Complete Updated Version - Removed View Analytics)
+// src/pages/manager/ManagerDashboard.js (Complete Updated Version - Added Event Management)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,7 +11,8 @@ const ManagerDashboard = () => {
     totalProperties: 0,
     activeBookings: 0,
     todaysBookings: 0,
-    monthlyBookings: 0
+    monthlyBookings: 0,
+    pendingEventNotifications: 0  // NEW STAT FOR EVENT MANAGEMENT
   };
 
   // Empty arrays
@@ -24,6 +25,14 @@ const ManagerDashboard = () => {
 
   const handleLogout = () => {
     navigate('/manager/login');
+  };
+
+  const handleTabClick = (tabId) => {
+    if (tabId === 'event-management') {
+      navigate('/manager/events');
+    } else {
+      setActiveTab(tabId);
+    }
   };
 
   return (
@@ -97,7 +106,7 @@ const ManagerDashboard = () => {
         margin: '0 auto',
         padding: '2rem'
       }}>
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs - ADDED EVENT MANAGEMENT */}
         <div style={{
           background: 'white',
           borderRadius: '12px',
@@ -116,11 +125,12 @@ const ManagerDashboard = () => {
                 { id: 'bookings', label: "Today's Bookings" },
                 { id: 'offers', label: 'Offers' },
                 { id: 'events', label: 'Events' },
-                { id: 'properties', label: 'Properties' }
+                { id: 'properties', label: 'Properties' },
+                { id: 'event-management', label: 'Event Management' }  // NEW TAB
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => tab.id === 'event-management' ? handleTabClick(tab.id) : setActiveTab(tab.id)}
                   style={{
                     padding: '1rem 0.5rem',
                     borderBottom: activeTab === tab.id ? '2px solid #805ad5' : '2px solid transparent',
@@ -151,13 +161,13 @@ const ManagerDashboard = () => {
           </div>
         </div>
 
-        {/* Overview Tab */}
+        {/* Overview Tab - ADDED 5TH STAT CARD */}
         {activeTab === 'overview' && (
           <div>
-            {/* Stats Cards - ALL ZEROS */}
+            {/* Stats Cards - ALL ZEROS + NEW EVENT MANAGEMENT CARD */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
               gap: '1.5rem',
               marginBottom: '2rem'
             }}>
@@ -248,9 +258,45 @@ const ManagerDashboard = () => {
                   </div>
                 </div>
               </div>
+
+              {/* NEW EVENT MANAGEMENT CARD - CLICKABLE AND SHOWING 0 */}
+              <div 
+                style={{
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onClick={() => handleTabClick('event-management')}
+                onMouseOver={(e) => {
+                  e.target.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseOut={(e) => {
+                  e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div style={{
+                    padding: '0.75rem',
+                    background: 'linear-gradient(135deg, #ef4444, #f87171)',
+                    borderRadius: '12px',
+                    marginRight: '1rem'
+                  }}>
+                    <span style={{ fontSize: '1.5rem' }}>🎪</span>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Event Notifications</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{managerStats.pendingEventNotifications}</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Quick Actions */}
+            {/* Quick Actions - ADDED EVENT MANAGEMENT BUTTON */}
             <div style={{
               background: 'white',
               borderRadius: '12px',
@@ -320,6 +366,25 @@ const ManagerDashboard = () => {
                 >
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🎉</div>
                   <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Organize Events</p>
+                </button>
+
+                {/* NEW EVENT MANAGEMENT QUICK ACTION */}
+                <button
+                  onClick={() => handleTabClick('event-management')}
+                  style={{
+                    padding: '1.5rem',
+                    background: 'linear-gradient(135deg, #f3e8ff, #e9d5ff)',
+                    border: '2px solid #c4b5fd',
+                    borderRadius: '12px',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    textAlign: 'center'
+                  }}
+                  onMouseOver={(e) => e.target.style.transform = 'translateY(-2px)'}
+                  onMouseOut={(e) => e.target.style.transform = 'translateY(0)'}
+                >
+                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🎪</div>
+                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Event Management</p>
                 </button>
               </div>
             </div>

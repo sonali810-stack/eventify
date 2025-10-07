@@ -1,4 +1,4 @@
-// src/pages/owner/OwnerDashboard.js (Updated - Stats 0, Edit/View buttons ready for backend)
+// src/pages/owner/OwnerDashboard.js (Updated - Added Booking Requests Tab)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,12 +13,16 @@ const OwnerDashboard = () => {
   const [selectedOffer, setSelectedOffer] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
+  // NEW STATE FOR BOOKING REQUESTS
+  const [activeFilter, setActiveFilter] = useState('pending');
+
   // Mock data - ALL ZEROS for initial state
   const ownerStats = {
     totalProperties: 0,
     activeManagers: 0,
     monthlyRevenue: '₹0',
-    totalBookings: 0
+    totalBookings: 0,
+    pendingBookingRequests: 0  // NEW STAT FOR BOOKING REQUESTS
   };
 
   // Empty arrays for initial state (will show empty states)
@@ -26,6 +30,9 @@ const OwnerDashboard = () => {
   const offers = []; // Set to empty array - will show empty state
   const events = []; // Set to empty array - will show empty state
   const properties = [];
+  
+  // NEW EMPTY ARRAY FOR BOOKING REQUESTS
+  const bookingRequests = []; // COMPLETELY EMPTY - NO BOOKING REQUESTS
 
   // Form states for modals
   const [offerData, setOfferData] = useState({
@@ -53,6 +60,23 @@ const OwnerDashboard = () => {
   const handleLogout = () => {
     navigate('/owner/login');
   };
+
+  // NEW BOOKING REQUEST HANDLERS
+  const handleApproveBooking = (requestId) => {
+    alert(`Booking request approved! Agency will be notified.`);
+    // TODO: Add API call to approve booking
+    // Example: await approveBookingRequest(requestId);
+  };
+
+  const handleRejectBooking = (requestId) => {
+    alert(`Booking request rejected. Agency will be notified.`);
+    // TODO: Add API call to reject booking
+    // Example: await rejectBookingRequest(requestId);
+  };
+
+  const filteredBookingRequests = bookingRequests.filter(request => 
+    activeFilter === 'all' ? true : request.status === activeFilter
+  );
 
   // Offer handlers - Ready for backend integration
   const handleOfferSubmit = (e) => {
@@ -223,7 +247,7 @@ const OwnerDashboard = () => {
         margin: '0 auto',
         padding: '2rem'
       }}>
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs - ADDED BOOKING REQUESTS */}
         <div style={{
           background: 'white',
           borderRadius: '12px',
@@ -244,7 +268,8 @@ const OwnerDashboard = () => {
                 { id: 'offers', label: 'Offers' },
                 { id: 'events', label: 'Events' },
                 { id: 'properties', label: 'My Properties' },
-                { id: 'profile', label: 'Profile & Security' }
+                { id: 'profile', label: 'Profile & Security' },
+                { id: 'booking-requests', label: 'Booking Requests' }  // NEW TAB
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -279,13 +304,13 @@ const OwnerDashboard = () => {
           </div>
         </div>
 
-        {/* Overview Tab */}
+        {/* Overview Tab - ADDED 5TH STAT CARD FOR BOOKING REQUESTS */}
         {activeTab === 'overview' && (
           <div>
-            {/* Stats Cards - ALL ZEROS */}
+            {/* Stats Cards - ALL ZEROS + NEW BOOKING REQUESTS CARD */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
               gap: '1.5rem',
               marginBottom: '2rem'
             }}>
@@ -376,9 +401,45 @@ const OwnerDashboard = () => {
                   </div>
                 </div>
               </div>
+
+              {/* NEW BOOKING REQUESTS CARD - CLICKABLE AND SHOWING 0 */}
+              <div 
+                style={{
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onClick={() => setActiveTab('booking-requests')}
+                onMouseOver={(e) => {
+                  e.target.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseOut={(e) => {
+                  e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div style={{
+                    padding: '0.75rem',
+                    background: 'linear-gradient(135deg, #ef4444, #f87171)',
+                    borderRadius: '12px',
+                    marginRight: '1rem'
+                  }}>
+                    <span style={{ fontSize: '1.5rem' }}>📋</span>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Booking Requests</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{ownerStats.pendingBookingRequests}</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Quick Actions */}
+            {/* Quick Actions - ADDED BOOKING REQUESTS BUTTON */}
             <div style={{
               background: 'white',
               borderRadius: '12px',
@@ -467,11 +528,32 @@ const OwnerDashboard = () => {
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🎉</div>
                   <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Organize Events</p>
                 </button>
+
+                {/* NEW BOOKING REQUESTS QUICK ACTION */}
+                <button
+                  onClick={() => setActiveTab('booking-requests')}
+                  style={{
+                    padding: '1.5rem',
+                    background: 'linear-gradient(135deg, #fed7d7, #feb2b2)',
+                    border: '2px solid #f56565',
+                    borderRadius: '12px',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    textAlign: 'center'
+                  }}
+                  onMouseOver={(e) => e.target.style.transform = 'translateY(-2px)'}
+                  onMouseOut={(e) => e.target.style.transform = 'translateY(0)'}
+                >
+                  <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📋</div>
+                  <p style={{ fontWeight: '600', color: '#2d3748', margin: '0' }}>Review Requests</p>
+                </button>
               </div>
             </div>
           </div>
         )}
 
+        {/* ALL YOUR EXISTING TABS REMAIN THE SAME - Manager Management, Offers, Events, Properties, Profile */}
+        
         {/* Manager Management Tab - EMPTY STATE */}
         {activeTab === 'managers' && (
           <div>
@@ -1130,8 +1212,256 @@ const OwnerDashboard = () => {
             </div>
           </div>
         )}
+
+        {/* NEW BOOKING REQUESTS TAB - WITH APPROVE/REJECT FUNCTIONALITY */}
+        {activeTab === 'booking-requests' && (
+          <div>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.5rem'
+            }}>
+              <h3 style={{
+                fontSize: '1.2rem',
+                fontWeight: 'bold',
+                color: '#2d3748',
+                margin: '0'
+              }}>Property Booking Requests</h3>
+              <div style={{
+                background: '#f0fdf4',
+                color: '#166534',
+                padding: '0.5rem 1rem',
+                borderRadius: '8px',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                border: '1px solid #bbf7d0'
+              }}>
+                📋 Review & Approve
+              </div>
+            </div>
+
+            {/* Filter Tabs - ALL ZERO COUNTS */}
+            <div style={{
+              background: 'white',
+              borderRadius: '12px',
+              padding: '1.5rem',
+              marginBottom: '2rem',
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+            }}>
+              <div style={{
+                display: 'flex',
+                gap: '1rem',
+                borderBottom: '1px solid #e5e7eb',
+                paddingBottom: '1rem',
+                flexWrap: 'wrap'
+              }}>
+                <button
+                  onClick={() => setActiveFilter('all')}
+                  style={{
+                    background: activeFilter === 'all' ? '#38a169' : 'transparent',
+                    color: activeFilter === 'all' ? 'white' : '#64748b',
+                    border: 'none',
+                    padding: '0.75rem 1.5rem',
+                    borderRadius: '8px',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  All Requests (0)
+                </button>
+                <button
+                  onClick={() => setActiveFilter('pending')}
+                  style={{
+                    background: activeFilter === 'pending' ? '#38a169' : 'transparent',
+                    color: activeFilter === 'pending' ? 'white' : '#64748b',
+                    border: 'none',
+                    padding: '0.75rem 1.5rem',
+                    borderRadius: '8px',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Pending (0)
+                </button>
+                <button
+                  onClick={() => setActiveFilter('approved')}
+                  style={{
+                    background: activeFilter === 'approved' ? '#38a169' : 'transparent',
+                    color: activeFilter === 'approved' ? 'white' : '#64748b',
+                    border: 'none',
+                    padding: '0.75rem 1.5rem',
+                    borderRadius: '8px',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Approved (0)
+                </button>
+                <button
+                  onClick={() => setActiveFilter('rejected')}
+                  style={{
+                    background: activeFilter === 'rejected' ? '#38a169' : 'transparent',
+                    color: activeFilter === 'rejected' ? 'white' : '#64748b',
+                    border: 'none',
+                    padding: '0.75rem 1.5rem',
+                    borderRadius: '8px',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Rejected (0)
+                </button>
+              </div>
+            </div>
+
+            {/* ALWAYS SHOWS EMPTY STATE SINCE bookingRequests = [] */}
+            <div style={{
+              background: 'white',
+              borderRadius: '12px',
+              padding: '4rem 2rem',
+              textAlign: 'center',
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+            }}>
+              <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📋</div>
+              <h3 style={{
+                fontSize: '1.5rem',
+                fontWeight: '600',
+                color: '#374151',
+                margin: '0 0 0.5rem 0'
+              }}>No Booking Requests</h3>
+              <p style={{
+                color: '#6b7280',
+                margin: '0 0 2rem 0',
+                fontSize: '1.1rem',
+                maxWidth: '500px',
+                marginLeft: 'auto',
+                marginRight: 'auto'
+              }}>
+                No booking requests have been received yet. Agencies will request to book your properties for events, and they will appear here for your review.
+              </p>
+              
+              {/* Information Cards */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                gap: '1.5rem',
+                maxWidth: '800px',
+                margin: '2rem auto',
+                textAlign: 'left'
+              }}>
+                <div style={{
+                  background: '#f0fdf4',
+                  padding: '1.5rem',
+                  borderRadius: '12px',
+                  border: '1px solid #bbf7d0'
+                }}>
+                  <div style={{ 
+                    fontSize: '2rem', 
+                    marginBottom: '1rem',
+                    textAlign: 'center'
+                  }}>✅</div>
+                  <h4 style={{
+                    fontSize: '1.1rem',
+                    fontWeight: '600',
+                    color: '#374151',
+                    margin: '0 0 0.5rem 0',
+                    textAlign: 'center'
+                  }}>Approve Requests</h4>
+                  <p style={{
+                    fontSize: '0.9rem',
+                    color: '#64748b',
+                    margin: '0',
+                    textAlign: 'center'
+                  }}>
+                    Review and approve booking requests from verified agencies
+                  </p>
+                </div>
+
+                <div style={{
+                  background: '#fef2f2',
+                  padding: '1.5rem',
+                  borderRadius: '12px',
+                  border: '1px solid #fecaca'
+                }}>
+                  <div style={{ 
+                    fontSize: '2rem', 
+                    marginBottom: '1rem',
+                    textAlign: 'center'
+                  }}>❌</div>
+                  <h4 style={{
+                    fontSize: '1.1rem',
+                    fontWeight: '600',
+                    color: '#374151',
+                    margin: '0 0 0.5rem 0',
+                    textAlign: 'center'
+                  }}>Reject if Needed</h4>
+                  <p style={{
+                    fontSize: '0.9rem',
+                    color: '#64748b',
+                    margin: '0',
+                    textAlign: 'center'
+                  }}>
+                    Decline requests that don't meet your requirements
+                  </p>
+                </div>
+
+                <div style={{
+                  background: '#fffbeb',
+                  padding: '1.5rem',
+                  borderRadius: '12px',
+                  border: '1px solid #fed7aa'
+                }}>
+                  <div style={{ 
+                    fontSize: '2rem', 
+                    marginBottom: '1rem',
+                    textAlign: 'center'
+                  }}>💰</div>
+                  <h4 style={{
+                    fontSize: '1.1rem',
+                    fontWeight: '600',
+                    color: '#374151',
+                    margin: '0 0 0.5rem 0',
+                    textAlign: 'center'
+                  }}>Earn Revenue</h4>
+                  <p style={{
+                    fontSize: '0.9rem',
+                    color: '#64748b',
+                    margin: '0',
+                    textAlign: 'center'
+                  }}>
+                    Generate income from approved bookings at your venues
+                  </p>
+                </div>
+              </div>
+
+              {/* Status Info */}
+              <div style={{
+                marginTop: '3rem',
+                padding: '1rem',
+                background: '#f8fafc',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0'
+              }}>
+                <p style={{
+                  fontSize: '0.9rem',
+                  color: '#6b7280',
+                  margin: '0',
+                  fontStyle: 'italic'
+                }}>
+                  💡 <strong>Note:</strong> Once you add properties to your portfolio, agencies will be able to send booking requests for events. All requests will require your approval before confirmation.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
+      {/* ALL YOUR EXISTING MODALS REMAIN THE SAME */}
       {/* Create Offer Modal */}
       {showCreateOfferModal && (
         <div style={{

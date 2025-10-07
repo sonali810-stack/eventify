@@ -1,4 +1,4 @@
-// src/pages/agency/AgencyDashboard.js (Updated - All stats = 0)
+// src/pages/agency/AgencyDashboard.js (Complete Final Version)
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,12 +10,13 @@ const AgencyDashboard = () => {
   const availableProperties = [];
   const myProperties = [];
 
-  // All stats are 0
+  // All stats are 0 - INCLUDING EVENT REQUESTS
   const agencyStats = {
     totalPropertiesManaged: 0,
     monthlyEarnings: '₹0',
     upcomingEvents: 0,
-    completedEvents: 0
+    completedEvents: 0,
+    pendingEventRequests: 0  // EVENT REQUESTS STAT
   };
 
   const handleLogout = () => {
@@ -24,6 +25,14 @@ const AgencyDashboard = () => {
 
   const handleApplyToManage = (propertyId) => {
     alert(`Application sent to property owner! They will review and respond soon.`);
+  };
+
+  const handleTabClick = (tabId) => {
+    if (tabId === 'event-requests') {
+      navigate('/agency/event-requests');
+    } else {
+      setActiveTab(tabId);
+    }
   };
 
   return (
@@ -115,11 +124,12 @@ const AgencyDashboard = () => {
                 { id: 'browse', label: 'Browse Properties' },
                 { id: 'my-properties', label: 'My Properties' },
                 { id: 'earnings', label: 'Earnings' },
+                { id: 'event-requests', label: 'Event Requests' },
                 { id: 'profile', label: 'Profile' }
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleTabClick(tab.id)}
                   style={{
                     padding: '1rem 0.5rem',
                     borderBottom: activeTab === tab.id ? '2px solid #805ad5' : '2px solid transparent',
@@ -219,7 +229,7 @@ const AgencyDashboard = () => {
           </div>
         )}
 
-        {/* My Properties Tab - EMPTY STATE */}
+        {/* My Properties Tab - EMPTY STATE WITH 5 STAT CARDS (ALL 0s) */}
         {activeTab === 'my-properties' && (
           <div>
             <div style={{
@@ -236,13 +246,14 @@ const AgencyDashboard = () => {
               }}>My Managed Properties</h3>
             </div>
 
-            {/* Stats Cards - ALL ZEROS */}
+            {/* Stats Cards - ALL ZEROS INCLUDING EVENT REQUESTS */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
               gap: '1.5rem',
               marginBottom: '2rem'
             }}>
+              {/* Properties Managed */}
               <div style={{
                 background: 'white',
                 borderRadius: '12px',
@@ -265,6 +276,7 @@ const AgencyDashboard = () => {
                 </div>
               </div>
 
+              {/* Monthly Earnings */}
               <div style={{
                 background: 'white',
                 borderRadius: '12px',
@@ -287,6 +299,7 @@ const AgencyDashboard = () => {
                 </div>
               </div>
 
+              {/* Upcoming Events */}
               <div style={{
                 background: 'white',
                 borderRadius: '12px',
@@ -309,6 +322,7 @@ const AgencyDashboard = () => {
                 </div>
               </div>
 
+              {/* Completed Events */}
               <div style={{
                 background: 'white',
                 borderRadius: '12px',
@@ -327,6 +341,42 @@ const AgencyDashboard = () => {
                   <div>
                     <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Completed Events</p>
                     <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{agencyStats.completedEvents}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* EVENT REQUESTS CARD - CLICKABLE AND SHOWING 0 */}
+              <div 
+                style={{
+                  background: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  padding: '1.5rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onClick={() => handleTabClick('event-requests')}
+                onMouseOver={(e) => {
+                  e.target.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseOut={(e) => {
+                  e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div style={{
+                    padding: '0.75rem',
+                    background: 'linear-gradient(135deg, #ef4444, #f87171)',
+                    borderRadius: '12px',
+                    marginRight: '1rem'
+                  }}>
+                    <span style={{ fontSize: '1.5rem' }}>📬</span>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#718096', margin: '0' }}>Event Requests</p>
+                    <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2d3748', margin: '0' }}>{agencyStats.pendingEventRequests}</p>
                   </div>
                 </div>
               </div>
