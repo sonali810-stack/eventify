@@ -1,7 +1,13 @@
-// src/App.js (Complete with all routes)
+// src/App.js (UPDATED - Modern Landing Page as Home)
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginRegisterPage from './pages/LoginRegisterPage';
+import LandingPage from './pages/LandingPage'; // Make sure this imports the NEW modern landing page
+// In App.js, add this route:
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminLogin from './pages/admin/AdminLogin';
+
+import AuthPage from './pages/AuthPage';
 
 // Agency Pages
 import AgencyRegisterPage from './pages/agency/AgencyRegisterPage';
@@ -25,9 +31,18 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          {/* Main Routes */}
-          <Route path="/" element={<LoginRegisterPage />} />
+          {/* MAIN ROUTE - Changed to Modern Landing Page */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+
+          <Route path="/auth" element={<AuthPage />} />
+          
+          
+          {/* Alternative routes for login/register */}
           <Route path="/login" element={<LoginRegisterPage />} />
+          <Route path="/register" element={<LoginRegisterPage />} />
+          <Route path="/old-landing" element={<LoginRegisterPage />} />
 
           {/* Agency Routes */}
           <Route path="/agency/register" element={<AgencyRegisterPage />} />
