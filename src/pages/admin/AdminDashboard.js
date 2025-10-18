@@ -9,6 +9,14 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [currentDate, setCurrentDate] = useState(new Date());
 
+  // Settings state
+  const [platformName, setPlatformName] = useState('Eventify');
+  const [contactEmail, setContactEmail] = useState('admin@eventify.com');
+
+  // Venue details modal state
+  const [showVenueDetailsModal, setShowVenueDetailsModal] = useState(false);
+  const [selectedVenue, setSelectedVenue] = useState(null);
+
   // Enhanced stats (removed unwanted stats)
   const [stats] = useState({
     totalUsers: 2847,
@@ -57,7 +65,7 @@ const AdminDashboard = () => {
     };
 
     checkAuth();
-    
+
     const timer = setInterval(() => {
       setCurrentDate(new Date());
     }, 60000);
@@ -70,6 +78,27 @@ const AdminDashboard = () => {
     localStorage.removeItem('adminUsername');
     localStorage.removeItem('adminLoginTime');
     navigate('/');
+  };
+
+  // Handler for viewing venue details
+  const handleViewVenueDetails = (venue) => {
+    setSelectedVenue(venue);
+    setShowVenueDetailsModal(true);
+  };
+
+  // Handler for saving settings
+  const handleSaveSettings = () => {
+    // Save settings to localStorage or backend
+    localStorage.setItem('platformName', platformName);
+    localStorage.setItem('contactEmail', contactEmail);
+    alert('Settings saved successfully!');
+  };
+
+  // Handler for resetting settings
+  const handleResetSettings = () => {
+    setPlatformName('Eventify');
+    setContactEmail('admin@eventify.com');
+    alert('Settings reset to default values!');
   };
 
   const getStatusColor = (status) => {
@@ -122,14 +151,14 @@ const AdminDashboard = () => {
             animation: 'spin 1s linear infinite'
           }} />
           <div style={{ textAlign: 'center' }}>
-            <h2 style={{ 
-              fontSize: '1.5rem', 
-              fontWeight: '600', 
+            <h2 style={{
+              fontSize: '1.5rem',
+              fontWeight: '600',
               margin: '0 0 0.5rem 0',
               letterSpacing: '0.025em'
             }}>Loading Dashboard</h2>
-            <p style={{ 
-              fontSize: '1rem', 
+            <p style={{
+              fontSize: '1rem',
               opacity: '0.8',
               margin: '0',
               fontWeight: '400'
@@ -187,7 +216,7 @@ const AdminDashboard = () => {
         .loading-bar { position: relative; overflow: hidden; background: #f1f5f9; }
         .loading-bar::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent); animation: shimmer 2s infinite; }
       `}</style>
-      
+
       {/* Enhanced Sidebar */}
       <div className="slide-in-left" style={{
         width: '280px',
@@ -268,8 +297,8 @@ const AdminDashboard = () => {
                 boxShadow: activeTab === item.id ? '0 8px 25px rgba(102, 126, 234, 0.3)' : 'none'
               }}
             >
-              <span style={{ 
-                fontSize: '1.25rem', 
+              <span style={{
+                fontSize: '1.25rem',
                 opacity: activeTab === item.id ? 1 : 0.7,
                 transition: 'all 0.3s ease'
               }}>{item.icon}</span>
@@ -322,7 +351,7 @@ const AdminDashboard = () => {
               <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Super Admin</div>
             </div>
           </div>
-          
+
           <button
             onClick={handleLogout}
             className="hover-lift"
@@ -379,14 +408,14 @@ const AdminDashboard = () => {
               margin: '0.25rem 0 0 0',
               fontWeight: '500'
             }}>
-              {currentDate.toLocaleDateString('en-IN', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })} • {currentDate.toLocaleTimeString('en-IN', { 
-                hour: '2-digit', 
-                minute: '2-digit' 
+              {currentDate.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })} • {currentDate.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
               })}
             </p>
           </div>
@@ -461,32 +490,32 @@ const AdminDashboard = () => {
                 marginBottom: '2rem'
               }}>
                 {[
-                  { 
-                    title: 'Total Users', 
-                    value: formatNumber(stats.totalUsers), 
+                  {
+                    title: 'Total Users',
+                    value: formatNumber(stats.totalUsers),
                     change: '+12.5%',
                     changeType: 'positive',
-                    icon: '👥', 
+                    icon: '👥',
                     color: '#667eea',
                     bgColor: 'rgba(102, 126, 234, 0.1)',
                     subtitle: `${formatNumber(1847)} active today`
                   },
-                  { 
-                    title: 'New Registrations', 
-                    value: formatNumber(stats.newJoinedUsers), 
+                  {
+                    title: 'New Registrations',
+                    value: formatNumber(stats.newJoinedUsers),
                     change: '+8.2%',
                     changeType: 'positive',
-                    icon: '✨', 
+                    icon: '✨',
                     color: '#10b981',
                     bgColor: 'rgba(16, 185, 129, 0.1)',
                     subtitle: 'This month'
                   },
-                  { 
-                    title: 'Total Venues', 
-                    value: formatNumber(stats.totalVenues), 
+                  {
+                    title: 'Total Venues',
+                    value: formatNumber(stats.totalVenues),
                     change: '+5.3%',
                     changeType: 'positive',
-                    icon: '🏢', 
+                    icon: '🏢',
                     color: '#8b5cf6',
                     bgColor: 'rgba(139, 92, 246, 0.1)',
                     subtitle: 'Properties listed'
@@ -514,7 +543,7 @@ const AdminDashboard = () => {
                           justifyContent: 'center',
                           fontSize: '1.75rem'
                         }}>{stat.icon}</div>
-                        
+
                         <div style={{
                           background: stat.changeType === 'positive' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
                           color: stat.changeType === 'positive' ? '#10b981' : '#ef4444',
@@ -530,7 +559,7 @@ const AdminDashboard = () => {
                           {stat.change}
                         </div>
                       </div>
-                      
+
                       <div style={{
                         fontSize: '2.5rem',
                         fontWeight: '800',
@@ -538,14 +567,14 @@ const AdminDashboard = () => {
                         marginBottom: '0.5rem',
                         letterSpacing: '0.025em'
                       }}>{stat.value}</div>
-                      
+
                       <div style={{
                         fontSize: '1.125rem',
                         color: '#1f2937',
                         marginBottom: '0.5rem',
                         fontWeight: '600'
                       }}>{stat.title}</div>
-                      
+
                       <div style={{
                         fontSize: '0.925rem',
                         color: '#6b7280',
@@ -653,12 +682,11 @@ const AdminDashboard = () => {
                         <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Role</th>
                         <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Status</th>
                         <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Joined</th>
-                        <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {userData.map((user, index) => (
-                        <tr key={index} className="hover-lift" style={{ 
+                        <tr key={index} className="hover-lift" style={{
                           borderBottom: '1px solid #f8fafc',
                           transition: 'all 0.3s ease',
                           cursor: 'pointer'
@@ -693,18 +721,6 @@ const AdminDashboard = () => {
                             }}>{user.status}</span>
                           </td>
                           <td style={{ padding: '1rem', color: '#6b7280' }}>{new Date(user.joined).toLocaleDateString('en-IN')}</td>
-                          <td style={{ padding: '1rem' }}>
-                            <button className="hover-lift" style={{
-                              background: 'rgba(102, 126, 234, 0.1)',
-                              border: '1px solid #667eea',
-                              borderRadius: '6px',
-                              padding: '0.5rem 0.75rem',
-                              cursor: 'pointer',
-                              fontSize: '0.825rem',
-                              color: '#667eea',
-                              fontWeight: '500'
-                            }}>Edit</button>
-                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -824,25 +840,11 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    <div style={{
-                      display: 'flex',
-                      gap: '1rem'
-                    }}>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'transparent',
-                        border: '2px solid #e5e7eb',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '500',
-                        color: '#6b7280'
-                      }}>
-                        Edit
-                      </button>
-                      <button className="hover-lift" style={{
-                        flex: 1,
+                    <button
+                      onClick={() => handleViewVenueDetails(venue)}
+                      className="hover-lift"
+                      style={{
+                        width: '100%',
                         background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                         border: 'none',
                         color: 'white',
@@ -851,10 +853,10 @@ const AdminDashboard = () => {
                         cursor: 'pointer',
                         fontSize: '0.875rem',
                         fontWeight: '600'
-                      }}>
-                        View Details
-                      </button>
-                    </div>
+                      }}
+                    >
+                      View Details
+                    </button>
                   </div>
                 ))}
               </div>
@@ -890,7 +892,7 @@ const AdminDashboard = () => {
                     color: '#1f2937',
                     marginBottom: '2rem'
                   }}>🔧 General Settings</h3>
-                  
+
                   <div style={{
                     display: 'grid',
                     gridTemplateColumns: '1fr 1fr',
@@ -905,7 +907,8 @@ const AdminDashboard = () => {
                       }}>Platform Name</label>
                       <input
                         type="text"
-                        defaultValue="Eventify"
+                        value={platformName}
+                        onChange={(e) => setPlatformName(e.target.value)}
                         style={{
                           width: '100%',
                           padding: '0.75rem',
@@ -915,7 +918,7 @@ const AdminDashboard = () => {
                         }}
                       />
                     </div>
-                    
+
                     <div>
                       <label style={{
                         display: 'block',
@@ -925,7 +928,8 @@ const AdminDashboard = () => {
                       }}>Contact Email</label>
                       <input
                         type="email"
-                        defaultValue="admin@eventify.com"
+                        value={contactEmail}
+                        onChange={(e) => setContactEmail(e.target.value)}
                         style={{
                           width: '100%',
                           padding: '0.75rem',
@@ -952,7 +956,7 @@ const AdminDashboard = () => {
                     color: '#1f2937',
                     marginBottom: '2rem'
                   }}>📊 System Information</h3>
-                  
+
                   <div style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -992,35 +996,193 @@ const AdminDashboard = () => {
                     display: 'flex',
                     gap: '1rem'
                   }}>
-                    <button className="hover-lift" style={{
-                      flex: 1,
-                      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                      border: 'none',
-                      color: 'white',
-                      padding: '0.875rem 1rem',
-                      borderRadius: '8px',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      fontSize: '0.925rem',
-                      fontFamily: 'inherit'
-                    }}>Save Changes</button>
-                    <button className="hover-lift" style={{
-                      flex: 1,
-                      background: 'transparent',
-                      border: '2px solid #e5e7eb',
-                      borderRadius: '8px',
-                      padding: '0.875rem 1rem',
-                      cursor: 'pointer',
-                      fontSize: '0.925rem',
-                      fontWeight: '500',
-                      color: '#6b7280'
-                    }}>Reset</button>
+                    <button
+                      onClick={handleSaveSettings}
+                      className="hover-lift"
+                      style={{
+                        flex: 1,
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        border: 'none',
+                        color: 'white',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '8px',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        fontSize: '0.925rem',
+                        fontFamily: 'inherit'
+                      }}
+                    >Save Changes</button>
+                    <button
+                      onClick={handleResetSettings}
+                      className="hover-lift"
+                      style={{
+                        flex: 1,
+                        background: 'transparent',
+                        border: '2px solid #e5e7eb',
+                        borderRadius: '8px',
+                        padding: '0.875rem 1rem',
+                        cursor: 'pointer',
+                        fontSize: '0.925rem',
+                        fontWeight: '500',
+                        color: '#6b7280'
+                      }}
+                    >Reset</button>
                   </div>
                 </div>
               </div>
             </div>
           )}
         </div>
+
+        {/* Venue Details Modal */}
+        {showVenueDetailsModal && selectedVenue && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1000
+          }} onClick={() => setShowVenueDetailsModal(false)}>
+            <div style={{
+              background: 'white',
+              borderRadius: '16px',
+              padding: '2rem',
+              maxWidth: '600px',
+              width: '90%',
+              maxHeight: '80vh',
+              overflow: 'auto'
+            }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+                  🏢 Venue Details
+                </h2>
+                <button
+                  onClick={() => setShowVenueDetailsModal(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '1.5rem',
+                    cursor: 'pointer',
+                    color: '#6b7280'
+                  }}
+                >×</button>
+              </div>
+
+              <div style={{
+                background: getStatusColor(selectedVenue.status) + '20',
+                color: getStatusColor(selectedVenue.status),
+                padding: '0.5rem 1rem',
+                borderRadius: '20px',
+                fontSize: '0.825rem',
+                fontWeight: '600',
+                display: 'inline-block',
+                marginBottom: '1rem'
+              }}>{selectedVenue.status}</div>
+
+              <h3 style={{
+                fontSize: '1.3rem',
+                fontWeight: '700',
+                color: '#1f2937',
+                marginBottom: '1rem'
+              }}>{selectedVenue.name}</h3>
+
+              <div style={{
+                background: '#f9fafb',
+                padding: '1.5rem',
+                borderRadius: '12px',
+                marginBottom: '1rem'
+              }}>
+                <div style={{ display: 'grid', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>📍</span>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.25rem' }}>Location</div>
+                      <div style={{ fontWeight: '600', color: '#1f2937' }}>{selectedVenue.location}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>🏢</span>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.25rem' }}>Type</div>
+                      <div style={{ fontWeight: '600', color: '#1f2937' }}>{selectedVenue.type}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>👥</span>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.25rem' }}>Capacity</div>
+                      <div style={{ fontWeight: '600', color: '#1f2937' }}>{selectedVenue.capacity} guests</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>💰</span>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.25rem' }}>Price</div>
+                      <div style={{ fontWeight: '600', color: '#10b981' }}>{formatCurrency(selectedVenue.pricePerDay)}/day</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>👤</span>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.25rem' }}>Owner</div>
+                      <div style={{ fontWeight: '600', color: '#1f2937' }}>{selectedVenue.owner}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{
+                background: '#f9fafb',
+                padding: '1rem',
+                borderRadius: '8px',
+                marginBottom: '1.5rem'
+              }}>
+                <h4 style={{ fontSize: '0.9rem', fontWeight: '600', color: '#1f2937', marginBottom: '0.75rem' }}>
+                  Amenities
+                </h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {selectedVenue.amenities.map((amenity, i) => (
+                    <span key={i} style={{
+                      background: '#667eea20',
+                      color: '#667eea',
+                      padding: '0.35rem 0.75rem',
+                      borderRadius: '15px',
+                      fontSize: '0.825rem',
+                      fontWeight: '500'
+                    }}>
+                      {amenity}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowVenueDetailsModal(false)}
+                style={{
+                  width: '100%',
+                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.75rem',
+                  borderRadius: '8px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  fontSize: '0.9rem',
+                  fontFamily: 'inherit'
+                }}
+              >Close</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

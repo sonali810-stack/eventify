@@ -9,7 +9,10 @@ const AgencyDashboard = () => {
   const [activeTab, setActiveTab] = useState('browse-properties');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [agencyData, setAgencyData] = useState(null);
-  
+  const [showPropertyDetailsModal, setShowPropertyDetailsModal] = useState(false);
+  const [selectedProperty, setSelectedProperty] = useState(null);
+  const [showMyPropertyDetailsModal, setShowMyPropertyDetailsModal] = useState(false);
+
   // DUMMY DATA - Properties available for agencies
   const dummyProperties = [
     {
@@ -58,8 +61,8 @@ const AgencyDashboard = () => {
     }
   ];
 
-  // DUMMY DATA - Event requests
-  const dummyEventRequests = [
+  // DUMMY DATA - Event requests (converted to state)
+  const [eventRequests, setEventRequests] = useState([
     {
       id: 1,
       clientName: 'Rajesh Kumar',
@@ -90,8 +93,8 @@ const AgencyDashboard = () => {
       status: 'Pending',
       amount: '₹25,000'
     }
-  ];
-  
+  ]);
+
   // Check authentication
   useEffect(() => {
     const checkAuth = () => {
@@ -120,7 +123,7 @@ const AgencyDashboard = () => {
     };
 
     checkAuth();
-    
+
     const timer = setInterval(() => {
       setCurrentDate(new Date());
     }, 60000);
@@ -133,6 +136,42 @@ const AgencyDashboard = () => {
     localStorage.removeItem('agencyData');
     localStorage.removeItem('agencyLoginTime');
     navigate('/');
+  };
+
+  // Property handlers
+  const handleBrowseProperty = (property) => {
+    setSelectedProperty(property);
+    setShowPropertyDetailsModal(true);
+  };
+
+  const handleViewMyPropertyDetails = (property) => {
+    setSelectedProperty(property);
+    setShowMyPropertyDetailsModal(true);
+  };
+
+  // Event request handlers
+  const handleApproveRequest = (requestId) => {
+    setEventRequests(prevRequests =>
+      prevRequests.map(request =>
+        request.id === requestId
+          ? { ...request, status: 'Approved' }
+          : request
+      )
+    );
+    alert('Event request approved successfully!');
+  };
+
+  const handleRejectRequest = (requestId) => {
+    if (window.confirm('Are you sure you want to reject this event request?')) {
+      setEventRequests(prevRequests =>
+        prevRequests.map(request =>
+          request.id === requestId
+            ? { ...request, status: 'Rejected' }
+            : request
+        )
+      );
+      alert('Event request rejected!');
+    }
   };
 
   // Loading state
@@ -199,7 +238,7 @@ const AgencyDashboard = () => {
         .card-gradient { background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.03)); }
         .card-gradient:hover { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.05)); }
       `}</style>
-      
+
       {/* Sidebar */}
       <div className="slide-in-left" style={{
         width: '280px',
@@ -253,7 +292,7 @@ const AgencyDashboard = () => {
           {[
             { id: 'browse-properties', icon: '🏢', name: 'Browse Properties', badge: dummyProperties.length, desc: 'Available venues' },
             { id: 'my-properties', icon: '📋', name: 'My Properties', badge: 2, desc: 'Selected venues' },
-            { id: 'event-requests', icon: '📅', name: 'Event Requests', badge: dummyEventRequests.length, desc: 'Manage bookings' },
+            { id: 'event-requests', icon: '📅', name: 'Event Requests', badge: eventRequests.length, desc: 'Manage bookings' },
             { id: 'earnings', icon: '💰', name: 'Earnings', badge: null, desc: 'Commission tracking' },
             { id: 'profile', icon: '👤', name: 'Profile', badge: null, desc: 'Agency details' }
           ].map((item) => (
@@ -327,7 +366,7 @@ const AgencyDashboard = () => {
               </div>
             </div>
           </div>
-          
+
           <button
             onClick={handleLogout}
             className="hover-lift"
@@ -383,14 +422,14 @@ const AgencyDashboard = () => {
               margin: '0.25rem 0 0 0',
               fontWeight: '500'
             }}>
-              {currentDate.toLocaleDateString('en-IN', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })} • {currentDate.toLocaleTimeString('en-IN', { 
-                hour: '2-digit', 
-                minute: '2-digit' 
+              {currentDate.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })} • {currentDate.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
               })}
             </p>
           </div>
@@ -446,7 +485,7 @@ const AgencyDashboard = () => {
                 fontSize: '0.625rem',
                 color: 'white',
                 fontWeight: '700'
-              }}>{dummyEventRequests.filter(r => r.status === 'Pending').length}</div>
+              }}>{eventRequests.filter(r => r.status === 'Pending').length}</div>
             </div>
           </div>
         </header>
@@ -488,7 +527,7 @@ const AgencyDashboard = () => {
                     <p style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: '1rem' }}>
                       📍 {property.location}
                     </p>
-                    
+
                     <div style={{
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
@@ -531,17 +570,20 @@ const AgencyDashboard = () => {
                         <span style={{ color: '#f59e0b' }}>⭐</span>
                         <span style={{ fontWeight: '600', color: '#1f2937' }}>{property.rating}</span>
                       </div>
-                      <button style={{
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        color: 'white',
-                        border: 'none',
-                        padding: '0.75rem 1.5rem',
-                        borderRadius: '8px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                        fontSize: '0.9rem',
-                        fontFamily: 'inherit'
-                      }}>
+                      <button
+                        onClick={() => handleBrowseProperty(property)}
+                        style={{
+                          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                          color: 'white',
+                          border: 'none',
+                          padding: '0.75rem 1.5rem',
+                          borderRadius: '8px',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                          fontSize: '0.9rem',
+                          fontFamily: 'inherit'
+                        }}
+                      >
                         Select Property
                       </button>
                     </div>
@@ -559,7 +601,7 @@ const AgencyDashboard = () => {
               </h2>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {dummyEventRequests.map((request) => (
+                {eventRequests.map((request) => (
                   <div key={request.id} className="hover-lift" style={{
                     background: 'white',
                     borderRadius: '16px',
@@ -576,7 +618,7 @@ const AgencyDashboard = () => {
                         <p style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: '1rem' }}>
                           📍 {request.venue}
                         </p>
-                        
+
                         <div style={{
                           display: 'grid',
                           gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
@@ -621,28 +663,34 @@ const AgencyDashboard = () => {
 
                         {request.status === 'Pending' && (
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button style={{
-                              background: '#10b981',
-                              color: 'white',
-                              border: 'none',
-                              padding: '0.5rem 1rem',
-                              borderRadius: '6px',
-                              fontSize: '0.85rem',
-                              fontWeight: '600',
-                              cursor: 'pointer',
-                              fontFamily: 'inherit'
-                            }}>Approve</button>
-                            <button style={{
-                              background: '#ef4444',
-                              color: 'white',
-                              border: 'none',
-                              padding: '0.5rem 1rem',
-                              borderRadius: '6px',
-                              fontSize: '0.85rem',
-                              fontWeight: '600',
-                              cursor: 'pointer',
-                              fontFamily: 'inherit'
-                            }}>Reject</button>
+                            <button
+                              onClick={() => handleApproveRequest(request.id)}
+                              style={{
+                                background: '#10b981',
+                                color: 'white',
+                                border: 'none',
+                                padding: '0.5rem 1rem',
+                                borderRadius: '6px',
+                                fontSize: '0.85rem',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                fontFamily: 'inherit'
+                              }}
+                            >Approve</button>
+                            <button
+                              onClick={() => handleRejectRequest(request.id)}
+                              style={{
+                                background: '#ef4444',
+                                color: 'white',
+                                border: 'none',
+                                padding: '0.5rem 1rem',
+                                borderRadius: '6px',
+                                fontSize: '0.85rem',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                fontFamily: 'inherit'
+                              }}
+                            >Reject</button>
                           </div>
                         )}
                       </div>
@@ -693,7 +741,7 @@ const AgencyDashboard = () => {
                     <p style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: '1rem' }}>
                       📍 {property.location}
                     </p>
-                    
+
                     <div style={{
                       background: '#f9fafb',
                       padding: '1rem',
@@ -710,18 +758,21 @@ const AgencyDashboard = () => {
                       </div>
                     </div>
 
-                    <button style={{
-                      width: '100%',
-                      background: '#667eea',
-                      color: 'white',
-                      border: 'none',
-                      padding: '0.75rem',
-                      borderRadius: '8px',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      fontFamily: 'inherit'
-                    }}>
+                    <button
+                      onClick={() => handleViewMyPropertyDetails(property)}
+                      style={{
+                        width: '100%',
+                        background: '#667eea',
+                        color: 'white',
+                        border: 'none',
+                        padding: '0.75rem',
+                        borderRadius: '8px',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        fontSize: '0.9rem',
+                        fontFamily: 'inherit'
+                      }}
+                    >
                       View Details
                     </button>
                   </div>
@@ -775,7 +826,7 @@ const AgencyDashboard = () => {
                 <h3 style={{ fontSize: '1.5rem', fontWeight: '600', color: '#1f2937', marginBottom: '1.5rem' }}>
                   Recent Transactions
                 </h3>
-                
+
                 {[
                   { event: 'Wedding - Grand Palace', date: '2025-10-15', amount: '₹7,500', status: 'Received' },
                   { event: 'Corporate Event - Skyline', date: '2025-10-10', amount: '₹14,400', status: 'Received' },
@@ -861,7 +912,7 @@ const AgencyDashboard = () => {
                     }}>@{agencyData?.username || 'agency_user'} • +91 {agencyData?.phone || 'XXXXXXXXXX'}</p>
                   </div>
                 </div>
-                
+
                 <div style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -920,6 +971,226 @@ const AgencyDashboard = () => {
             </div>
           )}
         </div>
+
+        {/* Property Details Modal (for Browse Properties) */}
+        {showPropertyDetailsModal && selectedProperty && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1000
+          }} onClick={() => setShowPropertyDetailsModal(false)}>
+            <div style={{
+              background: 'white',
+              borderRadius: '16px',
+              padding: '2rem',
+              maxWidth: '600px',
+              width: '90%',
+              maxHeight: '80vh',
+              overflow: 'auto'
+            }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+                  Property Details
+                </h2>
+                <button
+                  onClick={() => setShowPropertyDetailsModal(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '1.5rem',
+                    cursor: 'pointer',
+                    color: '#6b7280'
+                  }}
+                >×</button>
+              </div>
+
+              <div style={{ fontSize: '4rem', textAlign: 'center', marginBottom: '1rem' }}>
+                {selectedProperty.image}
+              </div>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#1f2937', marginBottom: '0.5rem' }}>
+                  {selectedProperty.name}
+                </h3>
+                <p style={{ color: '#6b7280', marginBottom: '0.5rem' }}>📍 {selectedProperty.location}</p>
+                <p style={{ color: '#6b7280', marginBottom: '0.5rem' }}>👥 Capacity: {selectedProperty.capacity}</p>
+                <p style={{ fontSize: '1.1rem', fontWeight: '600', color: '#10b981' }}>₹{selectedProperty.price}/day</p>
+              </div>
+
+              <div style={{
+                background: '#f9fafb',
+                padding: '1rem',
+                borderRadius: '8px',
+                marginBottom: '1rem'
+              }}>
+                <h4 style={{ fontSize: '0.9rem', fontWeight: '600', color: '#1f2937', marginBottom: '0.5rem' }}>
+                  Amenities
+                </h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {selectedProperty.amenities?.map((amenity, index) => (
+                    <span key={index} style={{
+                      background: 'white',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '6px',
+                      fontSize: '0.85rem',
+                      color: '#6b7280'
+                    }}>
+                      {amenity}
+                    </span>
+                  )) || <span style={{ color: '#6b7280', fontSize: '0.85rem' }}>No amenities listed</span>}
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowPropertyDetailsModal(false)}
+                style={{
+                  width: '100%',
+                  background: '#667eea',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.75rem',
+                  borderRadius: '8px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  fontSize: '0.9rem',
+                  fontFamily: 'inherit'
+                }}
+              >Close</button>
+            </div>
+          </div>
+        )}
+
+        {/* My Property Details Modal */}
+        {showMyPropertyDetailsModal && selectedProperty && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1000
+          }} onClick={() => setShowMyPropertyDetailsModal(false)}>
+            <div style={{
+              background: 'white',
+              borderRadius: '16px',
+              padding: '2rem',
+              maxWidth: '600px',
+              width: '90%',
+              maxHeight: '80vh',
+              overflow: 'auto'
+            }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+                  My Property Details
+                </h2>
+                <button
+                  onClick={() => setShowMyPropertyDetailsModal(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '1.5rem',
+                    cursor: 'pointer',
+                    color: '#6b7280'
+                  }}
+                >×</button>
+              </div>
+
+              <div style={{
+                background: '#10b981',
+                color: 'white',
+                padding: '0.35rem 0.75rem',
+                borderRadius: '6px',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                display: 'inline-block',
+                marginBottom: '1rem'
+              }}>Active Property</div>
+
+              <div style={{ fontSize: '4rem', textAlign: 'center', marginBottom: '1rem' }}>
+                {selectedProperty.image}
+              </div>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#1f2937', marginBottom: '0.5rem' }}>
+                  {selectedProperty.name}
+                </h3>
+                <p style={{ color: '#6b7280', marginBottom: '0.5rem' }}>📍 {selectedProperty.location}</p>
+                <p style={{ color: '#6b7280', marginBottom: '0.5rem' }}>👥 Capacity: {selectedProperty.capacity}</p>
+                <p style={{ fontSize: '1.1rem', fontWeight: '600', color: '#10b981' }}>₹{selectedProperty.price}/day</p>
+              </div>
+
+              <div style={{
+                background: '#f9fafb',
+                padding: '1rem',
+                borderRadius: '8px',
+                marginBottom: '1rem'
+              }}>
+                <h4 style={{ fontSize: '0.9rem', fontWeight: '600', color: '#1f2937', marginBottom: '0.5rem' }}>
+                  Performance Stats
+                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ color: '#6b7280' }}>Total Bookings:</span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>5</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#6b7280' }}>Commission Earned:</span>
+                  <span style={{ fontWeight: '600', color: '#10b981' }}>₹15,000</span>
+                </div>
+              </div>
+
+              <div style={{
+                background: '#f9fafb',
+                padding: '1rem',
+                borderRadius: '8px',
+                marginBottom: '1rem'
+              }}>
+                <h4 style={{ fontSize: '0.9rem', fontWeight: '600', color: '#1f2937', marginBottom: '0.5rem' }}>
+                  Amenities
+                </h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {selectedProperty.amenities?.map((amenity, index) => (
+                    <span key={index} style={{
+                      background: 'white',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '6px',
+                      fontSize: '0.85rem',
+                      color: '#6b7280'
+                    }}>
+                      {amenity}
+                    </span>
+                  )) || <span style={{ color: '#6b7280', fontSize: '0.85rem' }}>No amenities listed</span>}
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowMyPropertyDetailsModal(false)}
+                style={{
+                  width: '100%',
+                  background: '#667eea',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.75rem',
+                  borderRadius: '8px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  fontSize: '0.9rem',
+                  fontFamily: 'inherit'
+                }}
+              >Close</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

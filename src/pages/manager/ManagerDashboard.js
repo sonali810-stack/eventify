@@ -10,6 +10,13 @@ const ManagerDashboard = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showCreateOfferModal, setShowCreateOfferModal] = useState(false);
   const [showCreateEventModal, setShowCreateEventModal] = useState(false);
+  const [showBookingDetailsModal, setShowBookingDetailsModal] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [showEditOfferModal, setShowEditOfferModal] = useState(false);
+  const [selectedOffer, setSelectedOffer] = useState(null);
+  const [showEditEventModal, setShowEditEventModal] = useState(false);
+  const [showEventDetailsModal, setShowEventDetailsModal] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   // Manager specific stats - UPDATED WITH REAL DATA
   const [managerStats] = useState({
@@ -271,7 +278,7 @@ const ManagerDashboard = () => {
 
   // Form states
   const [offerData, setOfferData] = useState({
-    title: '', discount: '', validFrom: '', validTill: '', 
+    title: '', discount: '', validFrom: '', validTill: '',
     applicableProperties: [], description: ''
   });
 
@@ -288,7 +295,7 @@ const ManagerDashboard = () => {
     };
 
     checkAuth();
-    
+
     const timer = setInterval(() => {
       setCurrentDate(new Date());
     }, 60000);
@@ -302,9 +309,9 @@ const ManagerDashboard = () => {
 
   // APPROVE/REJECT HANDLERS FOR EVENT MANAGEMENT
   const handleApproveRequest = (requestId) => {
-    setEventNotifications(prev => 
-      prev.map(notification => 
-        notification.id === requestId 
+    setEventNotifications(prev =>
+      prev.map(notification =>
+        notification.id === requestId
           ? { ...notification, status: 'approved' }
           : notification
       )
@@ -313,14 +320,20 @@ const ManagerDashboard = () => {
   };
 
   const handleRejectRequest = (requestId) => {
-    setEventNotifications(prev => 
-      prev.map(notification => 
-        notification.id === requestId 
+    setEventNotifications(prev =>
+      prev.map(notification =>
+        notification.id === requestId
           ? { ...notification, status: 'rejected' }
           : notification
       )
     );
     alert('Booking request rejected. Client will be notified.');
+  };
+
+  // Booking handlers
+  const handleViewBookingDetails = (booking) => {
+    setSelectedBooking(booking);
+    setShowBookingDetailsModal(true);
   };
 
   // Offer form handlers
@@ -335,10 +348,50 @@ const ManagerDashboard = () => {
     setOffers([...offers, newOffer]);
     setShowCreateOfferModal(false);
     setOfferData({
-      title: '', discount: '', validFrom: '', validTill: '', 
+      title: '', discount: '', validFrom: '', validTill: '',
       applicableProperties: [], description: ''
     });
     alert('Offer created successfully!');
+  };
+
+  const handleEditOffer = (offer) => {
+    setSelectedOffer(offer);
+    setOfferData({
+      title: offer.title,
+      discount: offer.discount,
+      validFrom: offer.validFrom,
+      validTill: offer.validTill,
+      applicableProperties: offer.applicableProperties,
+      description: offer.description
+    });
+    setShowEditOfferModal(true);
+  };
+
+  const handleUpdateOffer = (e) => {
+    e.preventDefault();
+    setOffers(offers.map(offer =>
+      offer.id === selectedOffer.id
+        ? { ...offer, ...offerData }
+        : offer
+    ));
+    setShowEditOfferModal(false);
+    setSelectedOffer(null);
+    setOfferData({
+      title: '', discount: '', validFrom: '', validTill: '',
+      applicableProperties: [], description: ''
+    });
+    alert('Offer updated successfully!');
+  };
+
+  const handleDeactivateOffer = (offerId) => {
+    if (window.confirm('Are you sure you want to deactivate this offer?')) {
+      setOffers(offers.map(offer =>
+        offer.id === offerId
+          ? { ...offer, status: 'Inactive' }
+          : offer
+      ));
+      alert('Offer deactivated successfully!');
+    }
   };
 
   // Event form handlers
@@ -359,6 +412,55 @@ const ManagerDashboard = () => {
       eventType: '', description: '', ticketPrice: '', organizer: 'Manager'
     });
     alert('Event created successfully!');
+  };
+
+  const handleEditEvent = (event) => {
+    setSelectedEvent(event);
+    setEventData({
+      title: event.title,
+      date: event.date,
+      time: event.time,
+      venue: event.venue,
+      expectedGuests: event.expectedGuests.toString(),
+      eventType: event.eventType,
+      description: event.description,
+      ticketPrice: event.ticketPrice.toString(),
+      organizer: event.organizer
+    });
+    setShowEditEventModal(true);
+  };
+
+  const handleUpdateEvent = (e) => {
+    e.preventDefault();
+    setEvents(events.map(event =>
+      event.id === selectedEvent.id
+        ? {
+          ...event,
+          ...eventData,
+          expectedGuests: parseInt(eventData.expectedGuests),
+          ticketPrice: parseInt(eventData.ticketPrice)
+        }
+        : event
+    ));
+    setShowEditEventModal(false);
+    setSelectedEvent(null);
+    setEventData({
+      title: '', date: '', time: '', venue: '', expectedGuests: '',
+      eventType: '', description: '', ticketPrice: '', organizer: 'Manager'
+    });
+    alert('Event updated successfully!');
+  };
+
+  const handleViewEventDetails = (event) => {
+    setSelectedEvent(event);
+    setShowEventDetailsModal(true);
+  };
+
+  // Property handlers
+  const handleManageBookings = (property) => {
+    alert(`Managing bookings for ${property.name}\n\nThis feature will show all bookings for this property.`);
+    // You can navigate to a bookings page or show a modal with bookings
+    // setActiveTab('bookings'); // Example: switch to bookings tab
   };
 
   const formatCurrency = (amount) => {
@@ -484,14 +586,14 @@ const ManagerDashboard = () => {
             animation: 'spin 1s linear infinite'
           }} />
           <div style={{ textAlign: 'center' }}>
-            <h2 style={{ 
-              fontSize: '1.5rem', 
-              fontWeight: '600', 
+            <h2 style={{
+              fontSize: '1.5rem',
+              fontWeight: '600',
               margin: '0 0 0.5rem 0',
               letterSpacing: '0.025em'
             }}>Loading Manager Dashboard</h2>
-            <p style={{ 
-              fontSize: '1rem', 
+            <p style={{
+              fontSize: '1rem',
               opacity: '0.8',
               margin: '0',
               fontWeight: '400'
@@ -549,7 +651,7 @@ const ManagerDashboard = () => {
         .loading-bar { position: relative; overflow: hidden; background: #f1f5f9; }
         .loading-bar::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent); animation: shimmer 2s infinite; }
       `}</style>
-      
+
       {/* Enhanced Sidebar - REMOVED NUMBERS */}
       <div className="slide-in-left" style={{
         width: '280px',
@@ -633,8 +735,8 @@ const ManagerDashboard = () => {
                 boxShadow: activeTab === item.id ? '0 8px 25px rgba(102, 126, 234, 0.3)' : 'none'
               }}
             >
-              <span style={{ 
-                fontSize: '1.25rem', 
+              <span style={{
+                fontSize: '1.25rem',
                 opacity: activeTab === item.id ? 1 : 0.7,
                 transition: 'all 0.3s ease'
               }}>{item.icon}</span>
@@ -690,7 +792,7 @@ const ManagerDashboard = () => {
               </div>
             </div>
           </div>
-          
+
           <button
             onClick={handleLogout}
             className="hover-lift"
@@ -747,14 +849,14 @@ const ManagerDashboard = () => {
               margin: '0.25rem 0 0 0',
               fontWeight: '500'
             }}>
-              {currentDate.toLocaleDateString('en-IN', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })} • {currentDate.toLocaleTimeString('en-IN', { 
-                hour: '2-digit', 
-                minute: '2-digit' 
+              {currentDate.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })} • {currentDate.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
               })}
             </p>
           </div>
@@ -853,7 +955,7 @@ const ManagerDashboard = () => {
                   { title: 'Event Notifications', value: eventNotifications.filter(n => n.status === 'pending').length, icon: '🎪', color: '#ef4444', bgColor: 'rgba(239, 68, 68, 0.1)', change: '0', changeType: 'neutral', clickable: true, onClick: () => setActiveTab('event-management') }
                 ].map((stat, index) => (
                   <div key={index} className="border-animation">
-                    <div 
+                    <div
                       className={`hover-lift shimmer-effect ${stat.clickable ? 'cursor-pointer' : ''}`}
                       style={{
                         padding: '2rem',
@@ -879,7 +981,7 @@ const ManagerDashboard = () => {
                           justifyContent: 'center',
                           fontSize: '1.75rem'
                         }}>{stat.icon}</div>
-                        
+
                         <div style={{
                           background: stat.changeType === 'positive' ? 'rgba(16, 185, 129, 0.1)' : stat.changeType === 'negative' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(107, 114, 128, 0.1)',
                           color: stat.changeType === 'positive' ? '#10b981' : stat.changeType === 'negative' ? '#ef4444' : '#6b7280',
@@ -895,7 +997,7 @@ const ManagerDashboard = () => {
                           {stat.change}
                         </div>
                       </div>
-                      
+
                       <div style={{
                         fontSize: '2.5rem',
                         fontWeight: '800',
@@ -903,7 +1005,7 @@ const ManagerDashboard = () => {
                         marginBottom: '0.5rem',
                         letterSpacing: '0.025em'
                       }}>{stat.value}</div>
-                      
+
                       <div style={{
                         fontSize: '1.125rem',
                         color: '#1f2937',
@@ -940,7 +1042,7 @@ const ManagerDashboard = () => {
                     { icon: '🎉', title: 'Organize Events', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', onClick: () => setActiveTab('events') },
                     { icon: '🎪', title: 'Event Management', gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)', onClick: () => setActiveTab('event-management') }
                   ].map((action, index) => (
-                    <div 
+                    <div
                       key={index}
                       className="hover-lift card-gradient"
                       onClick={action.onClick}
@@ -973,228 +1075,30 @@ const ManagerDashboard = () => {
                 marginBottom: '2rem'
               }}>📈 Manager Analytics</h2>
 
-              {/* Performance Overview */}
               <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: '2rem',
-                marginBottom: '2rem'
-              }}>
-                <div className="hover-lift" style={{
-                  background: 'white',
-                  borderRadius: '16px',
-                  padding: '2rem',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-                  border: '1px solid #f1f5f9'
-                }}>
-                  <h3 style={{
-                    fontSize: '1.25rem',
-                    fontWeight: '700',
-                    color: '#1f2937',
-                    marginBottom: '1.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem'
-                  }}>
-                    💰 Revenue Overview
-                  </h3>
-                  <div style={{
-                    fontSize: '2.5rem',
-                    fontWeight: '800',
-                    color: '#10b981',
-                    marginBottom: '0.5rem'
-                  }}>{formatCurrency(managerStats.totalRevenue)}</div>
-                  <div style={{
-                    fontSize: '1rem',
-                    color: '#6b7280',
-                    marginBottom: '1rem'
-                  }}>Total Revenue This Month</div>
-                  <div style={{
-                    background: 'rgba(16, 185, 129, 0.1)',
-                    color: '#10b981',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '20px',
-                    fontSize: '0.875rem',
-                    fontWeight: '600',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.25rem'
-                  }}>
-                    <span>↗</span>
-                    +18% from last month
-                  </div>
-                </div>
-
-                <div className="hover-lift" style={{
-                  background: 'white',
-                  borderRadius: '16px',
-                  padding: '2rem',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-                  border: '1px solid #f1f5f9'
-                }}>
-                  <h3 style={{
-                    fontSize: '1.25rem',
-                    fontWeight: '700',
-                    color: '#1f2937',
-                    marginBottom: '1.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem'
-                  }}>
-                    📊 Occupancy Rate
-                  </h3>
-                  <div style={{
-                    fontSize: '2.5rem',
-                    fontWeight: '800',
-                    color: '#3b82f6',
-                    marginBottom: '0.5rem'
-                  }}>{managerStats.avgOccupancy}%</div>
-                  <div style={{
-                    fontSize: '1rem',
-                    color: '#6b7280',
-                    marginBottom: '1rem'
-                  }}>Average Occupancy Rate</div>
-                  <div style={{
-                    background: 'rgba(59, 130, 246, 0.1)',
-                    color: '#3b82f6',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '20px',
-                    fontSize: '0.875rem',
-                    fontWeight: '600',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.25rem'
-                  }}>
-                    <span>↗</span>
-                    +5% from last month
-                  </div>
-                </div>
-              </div>
-
-              {/* Property Performance */}
-              <div className="hover-lift" style={{
                 background: 'white',
                 borderRadius: '16px',
-                padding: '2rem',
+                padding: '3rem',
                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
                 border: '1px solid #f1f5f9',
-                marginBottom: '2rem'
+                textAlign: 'center'
               }}>
+                <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📊</div>
                 <h3 style={{
                   fontSize: '1.5rem',
                   fontWeight: '700',
                   color: '#1f2937',
-                  marginBottom: '2rem'
-                }}>🏢 Property Performance</h3>
-                
-                <div style={{ overflow: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '2px solid #f1f5f9' }}>
-                        <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Property</th>
-                        <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Bookings</th>
-                        <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Revenue</th>
-                        <th style={{ textAlign: 'left', padding: '1rem', color: '#6b7280', fontSize: '0.875rem', fontWeight: '600' }}>Occupancy</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {analyticsData.propertyPerformance.map((property, index) => (
-                        <tr key={index} className="hover-lift" style={{ 
-                          borderBottom: '1px solid #f8fafc',
-                          transition: 'all 0.3s ease'
-                        }}>
-                          <td style={{ padding: '1rem', fontWeight: '600', color: '#1f2937' }}>{property.name}</td>
-                          <td style={{ padding: '1rem', color: '#6b7280' }}>{property.bookings}</td>
-                          <td style={{ padding: '1rem', color: '#10b981', fontWeight: '600' }}>{formatCurrency(property.revenue)}</td>
-                          <td style={{ padding: '1rem' }}>
-                            <div style={{
-                              background: property.occupancy >= 80 ? '#10b98120' : property.occupancy >= 70 ? '#f59e0b20' : '#ef444420',
-                              color: property.occupancy >= 80 ? '#10b981' : property.occupancy >= 70 ? '#f59e0b' : '#ef4444',
-                              padding: '0.5rem 1rem',
-                              borderRadius: '20px',
-                              fontSize: '0.825rem',
-                              fontWeight: '600',
-                              display: 'inline-block'
-                            }}>
-                              {property.occupancy}%
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Customer Satisfaction */}
-              <div className="hover-lift" style={{
-                background: 'white',
-                borderRadius: '16px',
-                padding: '2rem',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-                border: '1px solid #f1f5f9'
-              }}>
-                <h3 style={{
-                  fontSize: '1.5rem',
-                  fontWeight: '700',
-                  color: '#1f2937',
-                  marginBottom: '2rem'
-                }}>⭐ Customer Satisfaction</h3>
-                
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 2fr',
-                  gap: '2rem',
-                  alignItems: 'center'
+                  marginBottom: '1rem'
+                }}>Analytics Coming Soon</h3>
+                <p style={{
+                  color: '#6b7280',
+                  fontSize: '1rem',
+                  maxWidth: '500px',
+                  margin: '0 auto'
                 }}>
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{
-                      fontSize: '3rem',
-                      fontWeight: '800',
-                      color: '#f59e0b',
-                      marginBottom: '0.5rem'
-                    }}>{analyticsData.customerSatisfaction.rating}</div>
-                    <div style={{
-                      fontSize: '1rem',
-                      color: '#6b7280',
-                      marginBottom: '0.5rem'
-                    }}>Average Rating</div>
-                    <div style={{
-                      fontSize: '0.875rem',
-                      color: '#6b7280'
-                    }}>Based on {analyticsData.customerSatisfaction.totalReviews} reviews</div>
-                  </div>
-                  
-                  <div>
-                    {[5, 4, 3, 2, 1].map((star) => (
-                      <div key={star} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '1rem',
-                        marginBottom: '0.5rem'
-                      }}>
-                        <span style={{ fontSize: '0.875rem', color: '#6b7280', minWidth: '60px' }}>{star} stars</span>
-                        <div style={{
-                          flex: 1,
-                          height: '8px',
-                          background: '#f1f5f9',
-                          borderRadius: '4px',
-                          overflow: 'hidden'
-                        }}>
-                          <div style={{
-                            width: `${(analyticsData.customerSatisfaction.breakdown[star] / analyticsData.customerSatisfaction.totalReviews) * 100}%`,
-                            height: '100%',
-                            background: '#f59e0b',
-                            transition: 'width 0.3s ease'
-                          }}></div>
-                        </div>
-                        <span style={{ fontSize: '0.875rem', color: '#6b7280', minWidth: '30px' }}>
-                          {analyticsData.customerSatisfaction.breakdown[star]}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                  Detailed analytics and reporting features will be available soon.
+                  Check back later for insights on performance, revenue, and customer satisfaction.
+                </p>
               </div>
             </div>
           )}
@@ -1328,16 +1232,20 @@ const ManagerDashboard = () => {
                           {formatCurrency(booking.amount)}
                         </div>
                       </div>
-                      <button className="hover-lift" style={{
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        border: 'none',
-                        color: 'white',
-                        borderRadius: '8px',
-                        padding: '0.75rem 1.5rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '600'
-                      }}>
+                      <button
+                        onClick={() => handleViewBookingDetails(booking)}
+                        className="hover-lift"
+                        style={{
+                          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                          border: 'none',
+                          color: 'white',
+                          borderRadius: '8px',
+                          padding: '0.75rem 1.5rem',
+                          cursor: 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: '600'
+                        }}
+                      >
                         View Details
                       </button>
                     </div>
@@ -1362,8 +1270,8 @@ const ManagerDashboard = () => {
                   color: '#1f2937',
                   margin: '0'
                 }}>🎯 Offers & Promotions</h2>
-                <button 
-                  className="hover-lift" 
+                <button
+                  className="hover-lift"
                   onClick={() => setShowCreateOfferModal(true)}
                   style={{
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -1466,31 +1374,43 @@ const ManagerDashboard = () => {
                       display: 'flex',
                       gap: '1rem'
                     }}>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'transparent',
-                        border: '2px solid #e5e7eb',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '500',
-                        color: '#6b7280'
-                      }}>
+                      <button
+                        onClick={() => handleEditOffer(offer)}
+                        className="hover-lift"
+                        style={{
+                          flex: 1,
+                          background: 'transparent',
+                          border: '2px solid #e5e7eb',
+                          borderRadius: '8px',
+                          padding: '0.75rem',
+                          cursor: 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: '500',
+                          color: '#6b7280'
+                        }}
+                      >
                         Edit
                       </button>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-                        border: 'none',
-                        color: 'white',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '600'
-                      }}>
-                        Deactivate
+                      <button
+                        onClick={() => handleDeactivateOffer(offer.id)}
+                        className="hover-lift"
+                        style={{
+                          flex: 1,
+                          background: offer.status === 'Inactive'
+                            ? 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)'
+                            : 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                          border: 'none',
+                          color: 'white',
+                          borderRadius: '8px',
+                          padding: '0.75rem',
+                          cursor: offer.status === 'Inactive' ? 'not-allowed' : 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: '600',
+                          opacity: offer.status === 'Inactive' ? 0.6 : 1
+                        }}
+                        disabled={offer.status === 'Inactive'}
+                      >
+                        {offer.status === 'Inactive' ? 'Inactive' : 'Deactivate'}
                       </button>
                     </div>
                   </div>
@@ -1514,8 +1434,8 @@ const ManagerDashboard = () => {
                   color: '#1f2937',
                   margin: '0'
                 }}>🎉 Events & Activities</h2>
-                <button 
-                  className="hover-lift" 
+                <button
+                  className="hover-lift"
                   onClick={() => setShowCreateEventModal(true)}
                   style={{
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -1615,30 +1535,38 @@ const ManagerDashboard = () => {
                       display: 'flex',
                       gap: '1rem'
                     }}>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'transparent',
-                        border: '2px solid #e5e7eb',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '500',
-                        color: '#6b7280'
-                      }}>
+                      <button
+                        onClick={() => handleEditEvent(event)}
+                        className="hover-lift"
+                        style={{
+                          flex: 1,
+                          background: 'transparent',
+                          border: '2px solid #e5e7eb',
+                          borderRadius: '8px',
+                          padding: '0.75rem',
+                          cursor: 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: '500',
+                          color: '#6b7280'
+                        }}
+                      >
                         Edit
                       </button>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        border: 'none',
-                        color: 'white',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '600'
-                      }}>
+                      <button
+                        onClick={() => handleViewEventDetails(event)}
+                        className="hover-lift"
+                        style={{
+                          flex: 1,
+                          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                          border: 'none',
+                          color: 'white',
+                          borderRadius: '8px',
+                          padding: '0.75rem',
+                          cursor: 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: '600'
+                        }}
+                      >
                         View Details
                       </button>
                     </div>
@@ -1688,7 +1616,7 @@ const ManagerDashboard = () => {
                   margin: '0',
                   fontSize: '0.95rem'
                 }}>
-                  <strong>Note:</strong> These properties have been assigned to you by the property owner. 
+                  <strong>Note:</strong> These properties have been assigned to you by the property owner.
                   You can view details but cannot edit property information.
                 </p>
               </div>
@@ -1714,8 +1642,8 @@ const ManagerDashboard = () => {
                       overflow: 'hidden',
                       marginBottom: '1.5rem'
                     }}>
-                      <img 
-                        src={property.images[0]} 
+                      <img
+                        src={property.images[0]}
                         alt={property.name}
                         style={{
                           width: '100%',
@@ -1746,7 +1674,7 @@ const ManagerDashboard = () => {
                         fontWeight: '600'
                       }}>{property.availability}</span>
                     </div>
-                    
+
                     <div style={{
                       display: 'grid',
                       gridTemplateColumns: '1fr',
@@ -1819,30 +1747,21 @@ const ManagerDashboard = () => {
                       display: 'flex',
                       gap: '1rem'
                     }}>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'transparent',
-                        border: '2px solid #e5e7eb',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '500',
-                        color: '#6b7280'
-                      }}>
-                        View Analytics
-                      </button>
-                      <button className="hover-lift" style={{
-                        flex: 1,
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        border: 'none',
-                        color: 'white',
-                        borderRadius: '8px',
-                        padding: '0.75rem',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                        fontWeight: '600'
-                      }}>
+                      <button
+                        onClick={() => handleManageBookings(property)}
+                        className="hover-lift"
+                        style={{
+                          width: '100%',
+                          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                          border: 'none',
+                          color: 'white',
+                          borderRadius: '8px',
+                          padding: '0.75rem',
+                          cursor: 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: '600'
+                        }}
+                      >
                         Manage Bookings
                       </button>
                     </div>
@@ -2011,8 +1930,8 @@ const ManagerDashboard = () => {
                         display: 'flex',
                         gap: '1rem'
                       }}>
-                        <button 
-                          className="hover-lift" 
+                        <button
+                          className="hover-lift"
                           onClick={() => handleRejectRequest(notification.id)}
                           style={{
                             flex: 1,
@@ -2029,8 +1948,8 @@ const ManagerDashboard = () => {
                         >
                           ❌ Reject Request
                         </button>
-                        <button 
-                          className="hover-lift" 
+                        <button
+                          className="hover-lift"
                           onClick={() => handleApproveRequest(notification.id)}
                           style={{
                             flex: 1,
@@ -2097,8 +2016,8 @@ const ManagerDashboard = () => {
       </div>
 
       {/* CREATE OFFER MODAL */}
-      <Modal 
-        isOpen={showCreateOfferModal} 
+      <Modal
+        isOpen={showCreateOfferModal}
         onClose={() => setShowCreateOfferModal(false)}
         title="🎯 Create New Offer"
         size="md"
@@ -2200,14 +2119,14 @@ const ManagerDashboard = () => {
                     checked={offerData.applicableProperties.includes(property.name)}
                     onChange={(e) => {
                       if (e.target.checked) {
-                        setOfferData(prev => ({ 
-                          ...prev, 
-                          applicableProperties: [...prev.applicableProperties, property.name] 
+                        setOfferData(prev => ({
+                          ...prev,
+                          applicableProperties: [...prev.applicableProperties, property.name]
                         }));
                       } else {
-                        setOfferData(prev => ({ 
-                          ...prev, 
-                          applicableProperties: prev.applicableProperties.filter(p => p !== property.name) 
+                        setOfferData(prev => ({
+                          ...prev,
+                          applicableProperties: prev.applicableProperties.filter(p => p !== property.name)
                         }));
                       }
                     }}
@@ -2281,8 +2200,8 @@ const ManagerDashboard = () => {
       </Modal>
 
       {/* CREATE EVENT MODAL */}
-      <Modal 
-        isOpen={showCreateEventModal} 
+      <Modal
+        isOpen={showCreateEventModal}
         onClose={() => setShowCreateEventModal(false)}
         title="🎉 Create New Event"
         size="lg"
@@ -2509,6 +2428,709 @@ const ManagerDashboard = () => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* BOOKING DETAILS MODAL */}
+      <Modal
+        isOpen={showBookingDetailsModal}
+        onClose={() => {
+          setShowBookingDetailsModal(false);
+          setSelectedBooking(null);
+        }}
+        title="📋 Booking Details"
+        size="md"
+      >
+        {selectedBooking && (
+          <div>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '1.5rem',
+              marginBottom: '2rem'
+            }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                  Booking ID
+                </label>
+                <div style={{ fontSize: '1rem', fontWeight: '600', color: '#1f2937' }}>
+                  {selectedBooking.id}
+                </div>
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                  Status
+                </label>
+                <span style={{
+                  background: getStatusColor(selectedBooking.status) + '20',
+                  color: getStatusColor(selectedBooking.status),
+                  padding: '0.5rem 1rem',
+                  borderRadius: '20px',
+                  fontSize: '0.825rem',
+                  fontWeight: '600',
+                  display: 'inline-block'
+                }}>
+                  {selectedBooking.status.charAt(0).toUpperCase() + selectedBooking.status.slice(1)}
+                </span>
+              </div>
+            </div>
+
+            <div style={{
+              background: '#f8fafc',
+              padding: '1.5rem',
+              borderRadius: '12px',
+              marginBottom: '1.5rem'
+            }}>
+              <h4 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
+                Event Information
+              </h4>
+              <div style={{ display: 'grid', gap: '1rem' }}>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Event Name: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.eventName}</span>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Property: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.propertyName}</span>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Event Type: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.eventType}</span>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Time Slot: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.timeSlot}</span>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Expected Guests: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.guests}</span>
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              background: '#f8fafc',
+              padding: '1.5rem',
+              borderRadius: '12px',
+              marginBottom: '1.5rem'
+            }}>
+              <h4 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
+                Client Information
+              </h4>
+              <div style={{ display: 'grid', gap: '1rem' }}>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Name: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.clientName}</span>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Phone: </span>
+                  <span style={{ fontWeight: '600', color: '#1f2937' }}>{selectedBooking.clientPhone}</span>
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              padding: '1.5rem',
+              borderRadius: '12px',
+              textAlign: 'center'
+            }}>
+              <div style={{ fontSize: '0.875rem', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '0.5rem' }}>
+                Booking Amount
+              </div>
+              <div style={{ fontSize: '2rem', fontWeight: '800', color: 'white' }}>
+                {formatCurrency(selectedBooking.amount)}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* EDIT OFFER MODAL */}
+      <Modal
+        isOpen={showEditOfferModal}
+        onClose={() => {
+          setShowEditOfferModal(false);
+          setSelectedOffer(null);
+          setOfferData({
+            title: '', discount: '', validFrom: '', validTill: '',
+            applicableProperties: [], description: ''
+          });
+        }}
+        title="✏️ Edit Offer"
+        size="md"
+      >
+        <form onSubmit={handleUpdateOffer}>
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Offer Title *
+            </label>
+            <input
+              type="text"
+              value={offerData.title}
+              onChange={(e) => setOfferData(prev => ({ ...prev, title: e.target.value }))}
+              required
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit'
+              }}
+              placeholder="Weekend Special - 20% Off"
+            />
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Discount *
+            </label>
+            <input
+              type="text"
+              value={offerData.discount}
+              onChange={(e) => setOfferData(prev => ({ ...prev, discount: e.target.value }))}
+              required
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit'
+              }}
+              placeholder="20%"
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Valid From *
+              </label>
+              <input
+                type="date"
+                value={offerData.validFrom}
+                onChange={(e) => setOfferData(prev => ({ ...prev, validFrom: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Valid Till *
+              </label>
+              <input
+                type="date"
+                value={offerData.validTill}
+                onChange={(e) => setOfferData(prev => ({ ...prev, validTill: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Applicable Properties
+            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {properties.map((property) => (
+                <label key={property.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={offerData.applicableProperties.includes(property.name)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setOfferData(prev => ({
+                          ...prev,
+                          applicableProperties: [...prev.applicableProperties, property.name]
+                        }));
+                      } else {
+                        setOfferData(prev => ({
+                          ...prev,
+                          applicableProperties: prev.applicableProperties.filter(p => p !== property.name)
+                        }));
+                      }
+                    }}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <span style={{ fontSize: '0.9rem', color: '#1f2937' }}>{property.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Description *
+            </label>
+            <textarea
+              value={offerData.description}
+              onChange={(e) => setOfferData(prev => ({ ...prev, description: e.target.value }))}
+              required
+              rows={3}
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit',
+                resize: 'vertical'
+              }}
+              placeholder="Describe your offer..."
+            />
+          </div>
+
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setShowEditOfferModal(false);
+                setSelectedOffer(null);
+                setOfferData({
+                  title: '', discount: '', validFrom: '', validTill: '',
+                  applicableProperties: [], description: ''
+                });
+              }}
+              style={{
+                background: 'transparent',
+                border: '2px solid #e5e7eb',
+                color: '#6b7280',
+                padding: '0.875rem 2rem',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                fontFamily: 'inherit'
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="hover-lift"
+              style={{
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                border: 'none',
+                color: 'white',
+                padding: '0.875rem 2rem',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                fontFamily: 'inherit'
+              }}
+            >
+              Update Offer
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* EDIT EVENT MODAL */}
+      <Modal
+        isOpen={showEditEventModal}
+        onClose={() => {
+          setShowEditEventModal(false);
+          setSelectedEvent(null);
+          setEventData({
+            title: '', date: '', time: '', venue: '', expectedGuests: '',
+            eventType: '', description: '', ticketPrice: '', organizer: 'Manager'
+          });
+        }}
+        title="✏️ Edit Event"
+        size="lg"
+      >
+        <form onSubmit={handleUpdateEvent}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Event Title *
+              </label>
+              <input
+                type="text"
+                value={eventData.title}
+                onChange={(e) => setEventData(prev => ({ ...prev, title: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+                placeholder="New Year Celebration"
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Event Type *
+              </label>
+              <select
+                value={eventData.eventType}
+                onChange={(e) => setEventData(prev => ({ ...prev, eventType: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+              >
+                <option value="">Select type</option>
+                <option value="Festival">Festival</option>
+                <option value="Party">Party</option>
+                <option value="Professional">Professional</option>
+                <option value="Wedding">Wedding</option>
+                <option value="Corporate">Corporate</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Event Date *
+              </label>
+              <input
+                type="date"
+                value={eventData.date}
+                onChange={(e) => setEventData(prev => ({ ...prev, date: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Event Time *
+              </label>
+              <input
+                type="time"
+                value={eventData.time}
+                onChange={(e) => setEventData(prev => ({ ...prev, time: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Venue *
+            </label>
+            <select
+              value={eventData.venue}
+              onChange={(e) => setEventData(prev => ({ ...prev, venue: e.target.value }))}
+              required
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit'
+              }}
+            >
+              <option value="">Select venue</option>
+              {properties.map(property => (
+                <option key={property.id} value={property.name}>{property.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Expected Guests *
+              </label>
+              <input
+                type="number"
+                value={eventData.expectedGuests}
+                onChange={(e) => setEventData(prev => ({ ...prev, expectedGuests: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+                placeholder="200"
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+                Ticket Price *
+              </label>
+              <input
+                type="number"
+                value={eventData.ticketPrice}
+                onChange={(e) => setEventData(prev => ({ ...prev, ticketPrice: e.target.value }))}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '2px solid #e5e7eb',
+                  borderRadius: '8px',
+                  fontSize: '1rem',
+                  fontFamily: 'inherit'
+                }}
+                placeholder="500"
+              />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Description *
+            </label>
+            <textarea
+              value={eventData.description}
+              onChange={(e) => setEventData(prev => ({ ...prev, description: e.target.value }))}
+              required
+              rows={3}
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit',
+                resize: 'vertical'
+              }}
+              placeholder="Describe your event..."
+            />
+          </div>
+
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setShowEditEventModal(false);
+                setSelectedEvent(null);
+                setEventData({
+                  title: '', date: '', time: '', venue: '', expectedGuests: '',
+                  eventType: '', description: '', ticketPrice: '', organizer: 'Manager'
+                });
+              }}
+              style={{
+                background: 'transparent',
+                border: '2px solid #e5e7eb',
+                color: '#6b7280',
+                padding: '0.875rem 2rem',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                fontFamily: 'inherit'
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="hover-lift"
+              style={{
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                border: 'none',
+                color: 'white',
+                padding: '0.875rem 2rem',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                fontFamily: 'inherit'
+              }}
+            >
+              Update Event
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* EVENT DETAILS MODAL */}
+      <Modal
+        isOpen={showEventDetailsModal}
+        onClose={() => {
+          setShowEventDetailsModal(false);
+          setSelectedEvent(null);
+        }}
+        title="🎉 Event Details"
+        size="md"
+      >
+        {selectedEvent && (
+          <div>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              marginBottom: '2rem'
+            }}>
+              <h3 style={{
+                fontSize: '1.5rem',
+                fontWeight: '700',
+                color: '#1f2937',
+                margin: '0'
+              }}>{selectedEvent.title}</h3>
+              <span style={{
+                background: getStatusColor(selectedEvent.status) + '20',
+                color: getStatusColor(selectedEvent.status),
+                padding: '0.5rem 1rem',
+                borderRadius: '20px',
+                fontSize: '0.825rem',
+                fontWeight: '600'
+              }}>{selectedEvent.status}</span>
+            </div>
+
+            <div style={{
+              background: '#f8fafc',
+              padding: '1.5rem',
+              borderRadius: '12px',
+              marginBottom: '1.5rem'
+            }}>
+              <h4 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
+                Event Information
+              </h4>
+              <div style={{ display: 'grid', gap: '1rem' }}>
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '1rem'
+                }}>
+                  <div>
+                    <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>📅 Date</span>
+                    <div style={{ fontWeight: '600', color: '#1f2937', marginTop: '0.25rem' }}>
+                      {new Date(selectedEvent.date).toLocaleDateString('en-IN')}
+                    </div>
+                  </div>
+                  <div>
+                    <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>🕐 Time</span>
+                    <div style={{ fontWeight: '600', color: '#1f2937', marginTop: '0.25rem' }}>
+                      {selectedEvent.time}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>📍 Venue</span>
+                  <div style={{ fontWeight: '600', color: '#1f2937', marginTop: '0.25rem' }}>
+                    {selectedEvent.venue}
+                  </div>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>🎪 Event Type</span>
+                  <div style={{ fontWeight: '600', color: '#1f2937', marginTop: '0.25rem' }}>
+                    {selectedEvent.eventType}
+                  </div>
+                </div>
+                <div>
+                  <span style={{ color: '#6b7280', fontSize: '0.875rem' }}>Description</span>
+                  <div style={{ fontWeight: '600', color: '#1f2937', marginTop: '0.25rem' }}>
+                    {selectedEvent.description}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr 1fr',
+              gap: '1rem',
+              marginBottom: '1.5rem'
+            }}>
+              <div style={{
+                background: '#f8fafc',
+                padding: '1rem',
+                borderRadius: '8px',
+                textAlign: 'center'
+              }}>
+                <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                  Expected Guests
+                </div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1f2937' }}>
+                  👥 {selectedEvent.expectedGuests}
+                </div>
+              </div>
+              <div style={{
+                background: '#f8fafc',
+                padding: '1rem',
+                borderRadius: '8px',
+                textAlign: 'center'
+              }}>
+                <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                  Ticket Price
+                </div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#10b981' }}>
+                  ₹{selectedEvent.ticketPrice}
+                </div>
+              </div>
+              <div style={{
+                background: '#f8fafc',
+                padding: '1rem',
+                borderRadius: '8px',
+                textAlign: 'center'
+              }}>
+                <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                  Registrations
+                </div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#8b5cf6' }}>
+                  {selectedEvent.registrations}
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              padding: '1rem',
+              borderRadius: '12px',
+              textAlign: 'center',
+              color: 'white'
+            }}>
+              <div style={{ fontSize: '0.875rem', marginBottom: '0.25rem', opacity: 0.9 }}>
+                Organizer
+              </div>
+              <div style={{ fontSize: '1.125rem', fontWeight: '600' }}>
+                {selectedEvent.organizer}
+              </div>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );
