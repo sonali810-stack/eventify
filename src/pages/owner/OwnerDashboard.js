@@ -1,4 +1,3 @@
-// src/pages/owner/OwnerDashboard.js (COMPLETE WORKING VERSION)
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -2497,25 +2496,6 @@ const OwnerDashboard = () => {
               }}
               placeholder="Describe your property..."
             />
-          </div>
-
-          <div style={{ marginBottom: '2rem' }}>
-            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
-              Amenities
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
-              {['AC', 'Parking', 'Catering', 'Sound System', 'Projector', 'WiFi', 'Garden View', 'Pool', 'Spa', 'Restaurant'].map((amenity) => (
-                <label key={amenity} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={propertyData.amenities.includes(amenity)}
-                    onChange={() => handleAmenityChange(amenity)}
-                    style={{ width: '16px', height: '16px' }}
-                  />
-                  <span style={{ fontSize: '0.9rem', color: '#1f2937' }}>{amenity}</span>
-                </label>
-              ))}
-            </div>
           </div>
 
           <div style={{ marginBottom: '2rem' }}>
