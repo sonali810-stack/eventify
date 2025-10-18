@@ -202,11 +202,11 @@ const OwnerDashboard = () => {
   });
 
   const [managerData, setManagerData] = useState({
-    name: '', email: '', phone: '', assignedProperties: []
+    name: '', email: '', phone: '', username: '', password: '', assignedProperties: []
   });
 
   const [offerData, setOfferData] = useState({
-    title: '', discount: '', validFrom: '', validTill: '', 
+    title: '', discount: '', validFrom: '', validTill: '',
     applicableProperties: [], description: '', termsConditions: ''
   });
 
@@ -224,20 +224,20 @@ const OwnerDashboard = () => {
   }, []);
 
   const handleLogout = () => {
-    navigate('/owner/login');
+    navigate('/');
   };
 
   // BOOKING REQUEST HANDLERS
   const handleApproveBooking = (requestId) => {
-    setBookingRequests(prev => 
-      prev.map(req => 
-        req.id === requestId 
+    setBookingRequests(prev =>
+      prev.map(req =>
+        req.id === requestId
           ? { ...req, status: 'approved' }
           : req
       )
     );
-    setOwnerStats(prev => ({ 
-      ...prev, 
+    setOwnerStats(prev => ({
+      ...prev,
       pendingBookingRequests: prev.pendingBookingRequests - 1,
       totalBookings: prev.totalBookings + 1
     }));
@@ -245,15 +245,15 @@ const OwnerDashboard = () => {
   };
 
   const handleRejectBooking = (requestId) => {
-    setBookingRequests(prev => 
-      prev.map(req => 
-        req.id === requestId 
+    setBookingRequests(prev =>
+      prev.map(req =>
+        req.id === requestId
           ? { ...req, status: 'rejected' }
           : req
       )
     );
-    setOwnerStats(prev => ({ 
-      ...prev, 
+    setOwnerStats(prev => ({
+      ...prev,
       pendingBookingRequests: prev.pendingBookingRequests - 1
     }));
     alert('Booking request rejected. Agency will be notified.');
@@ -309,7 +309,7 @@ const OwnerDashboard = () => {
     setManagers([...managers, newManager]);
     setOwnerStats(prev => ({ ...prev, activeManagers: prev.activeManagers + 1 }));
     setShowCreateManagerModal(false);
-    setManagerData({ name: '', email: '', phone: '', assignedProperties: [] });
+    setManagerData({ name: '', email: '', phone: '', username: '', password: '', assignedProperties: [] });
     alert('Manager created successfully!');
   };
 
@@ -324,7 +324,7 @@ const OwnerDashboard = () => {
     setOffers([...offers, newOffer]);
     setShowCreateOfferModal(false);
     setOfferData({
-      title: '', discount: '', validFrom: '', validTill: '', 
+      title: '', discount: '', validFrom: '', validTill: '',
       applicableProperties: [], description: '', termsConditions: ''
     });
     alert('Offer created successfully!');
@@ -380,7 +380,7 @@ const OwnerDashboard = () => {
     }
   };
 
-  const filteredBookingRequests = bookingRequests.filter(request => 
+  const filteredBookingRequests = bookingRequests.filter(request =>
     activeFilter === 'all' ? true : request.status === activeFilter
   );
 
@@ -495,7 +495,7 @@ const OwnerDashboard = () => {
         .loading-bar { position: relative; overflow: hidden; background: #f1f5f9; }
         .loading-bar::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent); animation: shimmer 2s infinite; }
       `}</style>
-      
+
       {/* Enhanced Sidebar */}
       <div className="slide-in-left" style={{
         width: '280px',
@@ -579,8 +579,8 @@ const OwnerDashboard = () => {
                 boxShadow: activeTab === item.id ? '0 8px 25px rgba(102, 126, 234, 0.3)' : 'none'
               }}
             >
-              <span style={{ 
-                fontSize: '1.25rem', 
+              <span style={{
+                fontSize: '1.25rem',
                 opacity: activeTab === item.id ? 1 : 0.7,
                 transition: 'all 0.3s ease'
               }}>{item.icon}</span>
@@ -635,7 +635,7 @@ const OwnerDashboard = () => {
               </div>
             </div>
           </div>
-          
+
           <button
             onClick={handleLogout}
             className="hover-lift"
@@ -692,14 +692,14 @@ const OwnerDashboard = () => {
               margin: '0.25rem 0 0 0',
               fontWeight: '500'
             }}>
-              {currentDate.toLocaleDateString('en-IN', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })} • {currentDate.toLocaleTimeString('en-IN', { 
-                hour: '2-digit', 
-                minute: '2-digit' 
+              {currentDate.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })} • {currentDate.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
               })}
             </p>
           </div>
@@ -813,7 +813,7 @@ const OwnerDashboard = () => {
                   { title: 'Booking Requests', value: ownerStats.pendingBookingRequests, icon: '📋', color: '#ef4444', bgColor: 'rgba(239, 68, 68, 0.1)', clickable: true, onClick: () => setActiveTab('booking-requests') }
                 ].map((stat, index) => (
                   <div key={index} className="border-animation">
-                    <div 
+                    <div
                       className={`hover-lift shimmer-effect ${stat.clickable ? 'cursor-pointer' : ''}`}
                       style={{
                         padding: '2rem',
@@ -840,7 +840,7 @@ const OwnerDashboard = () => {
                           fontSize: '1.75rem'
                         }}>{stat.icon}</div>
                       </div>
-                      
+
                       <div style={{
                         fontSize: '2.5rem',
                         fontWeight: '800',
@@ -848,7 +848,7 @@ const OwnerDashboard = () => {
                         marginBottom: '0.5rem',
                         letterSpacing: '0.025em'
                       }}>{stat.value}</div>
-                      
+
                       <div style={{
                         fontSize: '1.125rem',
                         color: '#1f2937',
@@ -885,7 +885,7 @@ const OwnerDashboard = () => {
                     { icon: '🎉', title: 'Organize Event', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', onClick: () => setShowCreateEventModal(true) },
                     { icon: '📋', title: 'Review Requests', gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)', onClick: () => setActiveTab('booking-requests') }
                   ].map((action, index) => (
-                    <div 
+                    <div
                       key={index}
                       className="hover-lift card-gradient"
                       onClick={action.onClick}
@@ -923,8 +923,8 @@ const OwnerDashboard = () => {
                   color: '#1f2937',
                   margin: '0'
                 }}>🏢 My Properties</h2>
-                <button 
-                  className="hover-lift" 
+                <button
+                  className="hover-lift"
                   onClick={() => setShowAddPropertyModal(true)}
                   style={{
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -963,8 +963,8 @@ const OwnerDashboard = () => {
                       overflow: 'hidden',
                       marginBottom: '1.5rem'
                     }}>
-                      <img 
-                        src={property.images[0]} 
+                      <img
+                        src={property.images[0]}
                         alt={property.name}
                         style={{
                           width: '100%',
@@ -995,13 +995,13 @@ const OwnerDashboard = () => {
                         fontWeight: '600'
                       }}>{property.availability}</span>
                     </div>
-                    
+
                     <p style={{
                       color: '#6b7280',
                       fontSize: '0.925rem',
                       marginBottom: '1rem'
                     }}>📍 {property.location}</p>
-                    
+
                     <div style={{
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
@@ -1089,8 +1089,8 @@ const OwnerDashboard = () => {
                   color: '#1f2937',
                   margin: '0'
                 }}>👥 Manager Management</h2>
-                <button 
-                  className="hover-lift" 
+                <button
+                  className="hover-lift"
                   onClick={() => setShowCreateManagerModal(true)}
                   style={{
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -1367,8 +1367,8 @@ const OwnerDashboard = () => {
                         display: 'flex',
                         gap: '1rem'
                       }}>
-                        <button 
-                          className="hover-lift" 
+                        <button
+                          className="hover-lift"
                           onClick={() => handleRejectBooking(request.id)}
                           style={{
                             flex: 1,
@@ -1385,8 +1385,8 @@ const OwnerDashboard = () => {
                         >
                           ❌ Reject
                         </button>
-                        <button 
-                          className="hover-lift" 
+                        <button
+                          className="hover-lift"
                           onClick={() => handleApproveBooking(request.id)}
                           style={{
                             flex: 1,
@@ -1439,8 +1439,8 @@ const OwnerDashboard = () => {
                   color: '#1f2937',
                   margin: '0'
                 }}>🎯 Offers & Promotions</h2>
-                <button 
-                  className="hover-lift" 
+                <button
+                  className="hover-lift"
                   onClick={() => setShowCreateOfferModal(true)}
                   style={{
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -1575,8 +1575,8 @@ const OwnerDashboard = () => {
                   color: '#1f2937',
                   margin: '0'
                 }}>🎉 Events & Activities</h2>
-                <button 
-                  className="hover-lift" 
+                <button
+                  className="hover-lift"
                   onClick={() => setShowCreateEventModal(true)}
                   style={{
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -2014,8 +2014,8 @@ const OwnerDashboard = () => {
                             color: '#6b7280'
                           }}>{setting.desc}</div>
                         </div>
-                        <div 
-                          className="hover-lift" 
+                        <div
+                          className="hover-lift"
                           onClick={() => handleSecurityToggle(setting.key)}
                           style={{
                             width: '60px',
@@ -2049,8 +2049,8 @@ const OwnerDashboard = () => {
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
                     gap: '1rem'
                   }}>
-                    <button 
-                      className="hover-lift" 
+                    <button
+                      className="hover-lift"
                       onClick={handlePasswordChange}
                       style={{
                         background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
@@ -2066,7 +2066,7 @@ const OwnerDashboard = () => {
                     >
                       🔑 Change Password
                     </button>
-                    
+
                     <button className="hover-lift" style={{
                       background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
                       color: 'white',
@@ -2080,7 +2080,7 @@ const OwnerDashboard = () => {
                     }}>
                       📱 Setup 2FA
                     </button>
-                    
+
                     <button className="hover-lift" style={{
                       background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
                       color: 'white',
@@ -2094,7 +2094,7 @@ const OwnerDashboard = () => {
                     }}>
                       📊 Activity Log
                     </button>
-                    
+
                     <button className="hover-lift" style={{
                       background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                       color: 'white',
@@ -2174,10 +2174,10 @@ const OwnerDashboard = () => {
 
       {/* ALL MODALS - THESE REMAIN THE SAME AS BEFORE */}
       {/* You can add the modals here as they were working before */}
-      
+
       {/* ADD PROPERTY MODAL */}
-      <Modal 
-        isOpen={showAddPropertyModal} 
+      <Modal
+        isOpen={showAddPropertyModal}
         onClose={() => setShowAddPropertyModal(false)}
         title="🏢 Add New Property"
         size="lg"
@@ -2204,7 +2204,7 @@ const OwnerDashboard = () => {
                 placeholder="Enter property name"
               />
             </div>
-            
+
             <div>
               <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
                 Location *
@@ -2360,14 +2360,14 @@ const OwnerDashboard = () => {
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem', flexWrap: 'wrap' }}>
                 {propertyData.images.map((image, index) => (
                   <div key={index} style={{ position: 'relative' }}>
-                    <img 
-                      src={image} 
+                    <img
+                      src={image}
                       alt={`Property ${index + 1}`}
-                      style={{ 
-                        width: '100px', 
-                        height: '100px', 
-                        objectFit: 'cover', 
-                        borderRadius: '8px' 
+                      style={{
+                        width: '100px',
+                        height: '100px',
+                        objectFit: 'cover',
+                        borderRadius: '8px'
                       }}
                     />
                     <button
@@ -2435,8 +2435,8 @@ const OwnerDashboard = () => {
       </Modal>
 
       {/* CREATE MANAGER MODAL */}
-      <Modal 
-        isOpen={showCreateManagerModal} 
+      <Modal
+        isOpen={showCreateManagerModal}
         onClose={() => setShowCreateManagerModal(false)}
         title="👥 Create New Manager"
         size="md"
@@ -2507,6 +2507,49 @@ const OwnerDashboard = () => {
 
           <div style={{ marginBottom: '2rem' }}>
             <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Username *
+            </label>
+            <input
+              type="text"
+              value={managerData.username}
+              onChange={(e) => setManagerData(prev => ({ ...prev, username: e.target.value }))}
+              required
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit'
+              }}
+              placeholder="Enter username for login"
+            />
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
+              Password *
+            </label>
+            <input
+              type="password"
+              value={managerData.password}
+              onChange={(e) => setManagerData(prev => ({ ...prev, password: e.target.value }))}
+              required
+              minLength="6"
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                border: '2px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '1rem',
+                fontFamily: 'inherit'
+              }}
+              placeholder="Enter password (min 6 characters)"
+            />
+          </div>
+
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: '#1f2937' }}>
               Assign Properties
             </label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -2517,14 +2560,14 @@ const OwnerDashboard = () => {
                     checked={managerData.assignedProperties.includes(property.name)}
                     onChange={(e) => {
                       if (e.target.checked) {
-                        setManagerData(prev => ({ 
-                          ...prev, 
-                          assignedProperties: [...prev.assignedProperties, property.name] 
+                        setManagerData(prev => ({
+                          ...prev,
+                          assignedProperties: [...prev.assignedProperties, property.name]
                         }));
                       } else {
-                        setManagerData(prev => ({ 
-                          ...prev, 
-                          assignedProperties: prev.assignedProperties.filter(p => p !== property.name) 
+                        setManagerData(prev => ({
+                          ...prev,
+                          assignedProperties: prev.assignedProperties.filter(p => p !== property.name)
                         }));
                       }
                     }}
@@ -2576,8 +2619,8 @@ const OwnerDashboard = () => {
       </Modal>
 
       {/* CREATE OFFER MODAL */}
-      <Modal 
-        isOpen={showCreateOfferModal} 
+      <Modal
+        isOpen={showCreateOfferModal}
         onClose={() => setShowCreateOfferModal(false)}
         title="🎯 Create New Offer"
         size="md"
@@ -2679,14 +2722,14 @@ const OwnerDashboard = () => {
                     checked={offerData.applicableProperties.includes(property.name)}
                     onChange={(e) => {
                       if (e.target.checked) {
-                        setOfferData(prev => ({ 
-                          ...prev, 
-                          applicableProperties: [...prev.applicableProperties, property.name] 
+                        setOfferData(prev => ({
+                          ...prev,
+                          applicableProperties: [...prev.applicableProperties, property.name]
                         }));
                       } else {
-                        setOfferData(prev => ({ 
-                          ...prev, 
-                          applicableProperties: prev.applicableProperties.filter(p => p !== property.name) 
+                        setOfferData(prev => ({
+                          ...prev,
+                          applicableProperties: prev.applicableProperties.filter(p => p !== property.name)
                         }));
                       }
                     }}
@@ -2760,8 +2803,8 @@ const OwnerDashboard = () => {
       </Modal>
 
       {/* CREATE EVENT MODAL */}
-      <Modal 
-        isOpen={showCreateEventModal} 
+      <Modal
+        isOpen={showCreateEventModal}
         onClose={() => setShowCreateEventModal(false)}
         title="🎉 Create New Event"
         size="lg"
@@ -2813,7 +2856,7 @@ const OwnerDashboard = () => {
                 <option value="Festival">Festival</option>
                 <option value="Conference">Conference</option>
                 <option value="Party">Party</option>
-                </select>
+              </select>
             </div>
           </div>
 

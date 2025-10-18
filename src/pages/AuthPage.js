@@ -1,4 +1,4 @@
-// src/pages/AuthPage.js (Clean Single Box Design - No Section Headings)
+// src/pages/AuthPage.js (COMPLETE - Agency Login Fixed)
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -134,7 +134,10 @@ const AuthPage = () => {
         verified: true
       };
       
+      // Store with userType prefix (owner or agency)
       localStorage.setItem(`${registerData.userType}_registration_${registerData.username}`, JSON.stringify(registrationInfo));
+      
+      console.log('✅ Registration stored:', `${registerData.userType}_registration_${registerData.username}`);
       
       setIsLoading(false);
       setCurrentView('success');
@@ -146,7 +149,7 @@ const AuthPage = () => {
     }, 2000);
   };
 
-  // Smart credential detection for login
+  // FIXED: Smart credential detection for login
   const handleLogin = async (e) => {
     e.preventDefault();
     
@@ -176,33 +179,72 @@ const AuthPage = () => {
         localStorage.setItem('managerUsername', 'manager');
         localStorage.setItem('managerLoginTime', new Date().toISOString());
       }
-      // Check registered users
+      // Check registered users (owner and agency)
       else {
-        const checkUserType = (type) => {
-          const registeredUser = localStorage.getItem(`${type}_registration_${loginData.identifier}`);
-          if (registeredUser) {
-            const userData = JSON.parse(registeredUser);
-            if (userData.password === loginData.password || 
-                (userData.email === loginData.identifier && userData.password === loginData.password)) {
-              return { success: true, userData, type };
+        // Try to find user as owner first
+        let ownerKey = `owner_registration_${loginData.identifier}`;
+        let ownerData = localStorage.getItem(ownerKey);
+        
+        // Try to find user as agency
+        let agencyKey = `agency_registration_${loginData.identifier}`;
+        let agencyData = localStorage.getItem(agencyKey);
+        
+        // Check if we found owner user
+        if (ownerData) {
+          const userData = JSON.parse(ownerData);
+          // Check password OR check if they used email to login
+          if (userData.password === loginData.password) {
+            loginSuccess = true;
+            redirectPath = '/owner/dashboard';
+            localStorage.setItem('ownerAuthenticated', 'true');
+            localStorage.setItem('ownerData', JSON.stringify(userData));
+            localStorage.setItem('ownerLoginTime', new Date().toISOString());
+          }
+        } 
+        // Check if we found agency user
+        else if (agencyData) {
+          const userData = JSON.parse(agencyData);
+          // Check password OR check if they used email to login
+          if (userData.password === loginData.password) {
+            loginSuccess = true;
+            redirectPath = '/agency/dashboard';
+            localStorage.setItem('agencyAuthenticated', 'true');
+            localStorage.setItem('agencyData', JSON.stringify(userData));
+            localStorage.setItem('agencyLoginTime', new Date().toISOString());
+          }
+        }
+        // If not found by username, try email lookup
+        else {
+          // Search through all localStorage keys to find matching email
+          const allKeys = Object.keys(localStorage);
+          
+          for (let key of allKeys) {
+            if (key.startsWith('owner_registration_') || key.startsWith('agency_registration_')) {
+              try {
+                const storedData = JSON.parse(localStorage.getItem(key));
+                
+                // Check if email matches and password is correct
+                if (storedData.email === loginData.identifier && storedData.password === loginData.password) {
+                  loginSuccess = true;
+                  
+                  if (key.startsWith('owner_registration_')) {
+                    redirectPath = '/owner/dashboard';
+                    localStorage.setItem('ownerAuthenticated', 'true');
+                    localStorage.setItem('ownerData', JSON.stringify(storedData));
+                    localStorage.setItem('ownerLoginTime', new Date().toISOString());
+                  } else if (key.startsWith('agency_registration_')) {
+                    redirectPath = '/agency/dashboard';
+                    localStorage.setItem('agencyAuthenticated', 'true');
+                    localStorage.setItem('agencyData', JSON.stringify(storedData));
+                    localStorage.setItem('agencyLoginTime', new Date().toISOString());
+                  }
+                  break;
+                }
+              } catch (e) {
+                continue;
+              }
             }
           }
-          return { success: false };
-        };
-
-        const ownerCheck = checkUserType('owner');
-        const agencyCheck = checkUserType('agency');
-
-        if (ownerCheck.success) {
-          loginSuccess = true;
-          redirectPath = '/owner/dashboard';
-          localStorage.setItem('ownerAuthenticated', 'true');
-          localStorage.setItem('ownerData', JSON.stringify(ownerCheck.userData));
-        } else if (agencyCheck.success) {
-          loginSuccess = true;
-          redirectPath = '/agency/dashboard';
-          localStorage.setItem('agencyAuthenticated', 'true');
-          localStorage.setItem('agencyData', JSON.stringify(agencyCheck.userData));
         }
       }
 
@@ -681,7 +723,7 @@ const AuthPage = () => {
           </div>
         )}
 
-        {/* Registration View - SINGLE CLEAN BOX */}
+        {/* Registration View */}
         {currentView === 'register' && (
           <form onSubmit={handleRegister} className="fade-in">
             {/* Account Type Dropdown */}
@@ -792,7 +834,7 @@ const AuthPage = () => {
               {errors.fullName && <span style={{ color: '#EF4444', fontSize: '0.8rem', marginTop: '0.5rem', display: 'block' }}>{errors.fullName}</span>}
             </div>
 
-            {/* Username and Email - Two Columns */}
+            {/* Username and Email */}
             <div className="form-grid two-cols">
               <div className="input-group">
                 <div className="input-icon">@</div>
@@ -843,7 +885,7 @@ const AuthPage = () => {
               </div>
             </div>
 
-            {/* Phone and Aadhar - Two Columns */}
+            {/* Phone and Aadhar */}
             <div className="form-grid two-cols">
               <div className="input-group">
                 <div className="input-icon">📞</div>
@@ -894,7 +936,7 @@ const AuthPage = () => {
               </div>
             </div>
 
-            {/* Password and Confirm Password - Two Columns */}
+            {/* Password and Confirm Password */}
             <div className="form-grid two-cols">
               <div className="input-group">
                 <div className="input-icon">🔑</div>
@@ -1015,7 +1057,7 @@ const AuthPage = () => {
           </form>
         )}
 
-        {/* Login View - Clean Single Box */}
+        {/* Login View */}
         {currentView === 'login' && (
           <form onSubmit={handleLogin} className="fade-in">
             {/* Username/Email */}
