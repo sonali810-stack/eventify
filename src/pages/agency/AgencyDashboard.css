@@ -1,0 +1,62 @@
+/* Agency Dashboard Styles */
+@keyframes spin { 
+  0% { transform: rotate(0deg); } 
+  100% { transform: rotate(360deg); } 
+}
+
+@keyframes slideInRight { 
+  0% { transform: translateX(100px); opacity: 0; } 
+  100% { transform: translateX(0); opacity: 1; } 
+}
+
+@keyframes slideInLeft { 
+  0% { transform: translateX(-100px); opacity: 0; } 
+  100% { transform: translateX(0); opacity: 1; } 
+}
+
+@keyframes fadeInUp { 
+  0% { transform: translateY(30px); opacity: 0; } 
+  100% { transform: translateY(0); opacity: 1; } 
+}
+
+@keyframes float { 
+  0%, 100% { transform: translateY(0px); } 
+  50% { transform: translateY(-10px); } 
+}
+
+.hover-lift:hover { 
+  transform: translateY(-5px) !important; 
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15) !important; 
+}
+
+.hover-glow:hover { 
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.5) !important; 
+}
+
+.fade-in-up { 
+  animation: fadeInUp 0.6s ease forwards; 
+}
+
+.slide-in-right { 
+  animation: slideInRight 0.8s ease forwards; 
+}
+
+.slide-in-left { 
+  animation: slideInLeft 0.8s ease forwards; 
+}
+
+.float { 
+  animation: float 3s ease-in-out infinite; 
+}
+
+.menu-item { 
+  transition: all 0.3s ease; 
+}
+
+.card-gradient { 
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.03)); 
+}
+
+.card-gradient:hover { 
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.05)); 
+}
